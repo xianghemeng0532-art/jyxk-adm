@@ -1,0 +1,4284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>加油小葵 — 异地就医支持平台</title>
+<style>
+/* ===== CSS Variables & Reset ===== */
+:root {
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --text: #1d1d1f;
+  --text2: #86868b;
+  --text3: #aeaeb2;
+  --blue: #0071e3;
+  --blue-hover: #0077ed;
+  --blue-light: #e8f2fd;
+  --green: #34c759;
+  --green-light: #e8f8ed;
+  --orange: #ff9500;
+  --orange-light: #fff4e5;
+  --red: #ff3b30;
+  --red-light: #ffeded;
+  --purple: #af52de;
+  --border: #e5e5ea;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow: 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.08);
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --sidebar-w: 240px;
+  --header-h: 56px;
+  --transition: 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: var(--sidebar-w);
+  background: #f9f9fb;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  padding: 20px 24px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-logo .text { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+.sidebar-logo .sub { font-size: 11px; color: var(--text2); }
+
+.sidebar-nav { flex: 1; padding: 8px 12px; }
+
+.nav-section { margin-bottom: 8px; }
+.nav-section-title {
+  font-size: 11px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 8px 12px 4px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--radius-sm);
+  font-size: 14px; color: var(--text); cursor: pointer;
+  transition: var(--transition); margin-bottom: 2px;
+  text-decoration: none;
+}
+
+.nav-item:hover { background: rgba(0,0,0,0.04); }
+.nav-item.active { background: var(--blue); color: #fff; font-weight: 500; }
+.nav-item .badge {
+  margin-left: auto; font-size: 11px; font-weight: 600;
+  padding: 2px 7px; border-radius: 12px;
+  background: var(--red); color: #fff;
+}
+
+/* ===== Main Content ===== */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1; min-width: 0;
+  padding: 28px 32px;
+}
+
+/* ===== Header ===== */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.page-title { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.page-subtitle { font-size: 14px; color: var(--text2); margin-top: 2px; }
+
+.header-actions { display: flex; gap: 10px; align-items: center; }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 20px; font-size: 14px;
+  font-weight: 500; border: none; cursor: pointer;
+  transition: var(--transition); font-family: inherit;
+  white-space: nowrap;
+}
+
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-secondary { background: #e8e8ed; color: var(--text); }
+.btn-secondary:hover { background: #dcdce2; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { background: rgba(0,0,0,0.03); }
+.btn-sm { padding: 5px 12px; font-size: 13px; }
+.btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 50%; justify-content: center; }
+
+/* ===== Cards ===== */
+.card {
+  background: var(--card); border-radius: var(--radius-lg);
+  padding: 20px 24px; box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.card-title { font-size: 16px; font-weight: 600; }
+
+/* ===== Stats Grid ===== */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 16px; margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--card); border-radius: var(--radius-lg);
+  padding: 20px 24px; box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 14px;
+}
+
+.stat-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+
+.stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.stat-label { font-size: 13px; color: var(--text2); margin-top: 1px; }
+.stat-change { font-size: 12px; color: var(--green); margin-top: 4px; }
+
+/* ===== Tables ===== */
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+}
+
+th {
+  text-align: left; font-size: 12px; font-weight: 600;
+  color: var(--text2); text-transform: uppercase;
+  letter-spacing: 0.3px; padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 12px 14px; border-bottom: 1px solid #f0f0f5;
+  vertical-align: middle;
+}
+
+tr:hover td { background: #fafafa; }
+
+/* ===== Status Badges ===== */
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 12px;
+  font-size: 12px; font-weight: 500;
+}
+
+.badge-pending { background: var(--orange-light); color: #cc7a00; }
+.badge-reviewing { background: #e8f0fe; color: #1a73e8; }
+.badge-approved { background: var(--green-light); color: #1b8732; }
+.badge-rejected { background: var(--red-light); color: #d32f2f; }
+.badge-checked-in { background: #e8f0fe; color: #1a73e8; }
+.badge-checked-out { background: #f0f0f5; color: #666; }
+
+/* ===== Tabs ===== */
+.tabs {
+  display: flex; gap: 4px; background: #f0f0f5;
+  border-radius: 10px; padding: 3px; margin-bottom: 20px;
+}
+
+.tab {
+  padding: 7px 16px; border-radius: 8px; font-size: 13px;
+  font-weight: 500; cursor: pointer; transition: var(--transition);
+  color: var(--text2); border: none; background: none; font-family: inherit;
+}
+
+.tab.active { background: #fff; color: var(--text); box-shadow: var(--shadow-sm); }
+
+/* ===== Forms ===== */
+.form-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-grid.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-grid.col-1 { grid-template-columns: 1fr; }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+
+.form-label {
+  font-size: 13px; font-weight: 500; color: var(--text);
+}
+
+.form-label .req { color: var(--red); }
+
+.form-input, .form-select, .form-textarea {
+  padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 14px;
+  font-family: inherit; transition: var(--transition);
+  background: #fafafa; color: var(--text);
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none; border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(0,113,227,0.12);
+  background: #fff;
+}
+
+.form-textarea { resize: vertical; min-height: 80px; }
+
+/* ===== Timeline / Steps ===== */
+.steps {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 28px;
+}
+
+.step {
+  display: flex; align-items: center; gap: 8px;
+  flex: 1; position: relative;
+}
+
+.step-circle {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600; flex-shrink: 0;
+  background: #e8e8ed; color: var(--text2);
+}
+
+.step.active .step-circle { background: var(--blue); color: #fff; }
+.step.done .step-circle { background: var(--green); color: #fff; }
+
+.step-content { font-size: 13px; }
+.step-content .step-title { font-weight: 600; }
+.step-content .step-desc { color: var(--text2); font-size: 12px; }
+
+.step-line {
+  flex: 1; height: 2px; background: #e8e8ed;
+  margin: 0 12px; min-width: 24px;
+}
+
+.step-line.done { background: var(--green); }
+.step-line.active { background: var(--blue); }
+
+/* ===== Grid Layout ===== */
+.grid-2 {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px; margin-bottom: 24px;
+}
+
+.grid-3 {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin-bottom: 24px;
+}
+
+.grid-2-1 {
+  display: grid; grid-template-columns: 2fr 1fr;
+  gap: 20px; margin-bottom: 24px;
+}
+
+/* ===== Search ===== */
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: #f0f0f5; border-radius: 10px;
+  padding: 8px 14px; width: 280px;
+}
+
+.search-box input {
+  border: none; background: none; font-size: 14px;
+  outline: none; width: 100%; font-family: inherit;
+  color: var(--text);
+}
+
+.search-box .icon { color: var(--text3); font-size: 16px; }
+
+/* ===== Filters Bar ===== */
+.filters-bar {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+
+/* ===== Page (hidden/shown by JS) ===== */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== Modal ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(4px); z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.modal {
+  background: #fff; border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg); width: 90%; max-width: 640px;
+  max-height: 85vh; overflow-y: auto;
+}
+
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 { font-size: 18px; font-weight: 600; }
+.modal-body { padding: 24px; }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 10px;
+  padding: 16px 24px; border-top: 1px solid var(--border);
+}
+
+/* ===== SOP Cards ===== */
+.sop-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.sop-card {
+  background: var(--card); border-radius: var(--radius-lg);
+  padding: 20px; border: 1px solid var(--border);
+  cursor: pointer; transition: var(--transition);
+}
+
+.sop-card:hover {
+  box-shadow: var(--shadow); transform: translateY(-2px);
+}
+
+.sop-card .cat {
+  font-size: 11px; font-weight: 600; color: var(--blue);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.sop-card .title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.sop-card .desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+/* ===== Activity Cards ===== */
+.activity-card {
+  display: flex; gap: 14px; padding: 14px 0;
+  border-bottom: 1px solid #f0f0f5; align-items: flex-start;
+}
+
+.activity-card:last-child { border-bottom: none; }
+
+.activity-date {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: var(--blue-light); display: flex;
+  flex-direction: column; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.activity-date .day { font-size: 18px; font-weight: 700; color: var(--blue); line-height: 1; }
+.activity-date .month { font-size: 11px; color: var(--blue); }
+
+.activity-info .title { font-weight: 600; font-size: 14px; }
+.activity-info .meta { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+/* ===== Room Grid ===== */
+.room-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 14px; margin-bottom: 24px;
+}
+
+.room-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px; border: 1px solid var(--border);
+  cursor: pointer; transition: var(--transition);
+}
+
+.room-card:hover { box-shadow: var(--shadow); }
+.room-card.occupied { border-left: 3px solid var(--orange); }
+.room-card.available { border-left: 3px solid var(--green); }
+.room-card.maintenance { border-left: 3px solid var(--text3); opacity: 0.7; }
+
+.room-num { font-size: 20px; font-weight: 700; }
+.room-status { font-size: 12px; margin-top: 2px; }
+.room-people { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+/* ===== Chat/Community ===== */
+.post-card {
+  background: var(--card); border-radius: var(--radius-lg);
+  padding: 20px; border: 1px solid var(--border); margin-bottom: 14px;
+}
+
+.post-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+
+.post-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #ff9500, #ff6b35);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px; font-weight: 600;
+}
+
+.post-author { font-size: 14px; font-weight: 600; }
+.post-time { font-size: 12px; color: var(--text3); }
+.post-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.post-body { font-size: 14px; color: var(--text); line-height: 1.6; }
+.post-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+.tag {
+  display: inline-block; padding: 3px 10px; border-radius: 12px;
+  font-size: 12px; background: #f0f0f5; color: var(--text2);
+}
+
+/* ===== Progress Bar ===== */
+.progress-bar {
+  height: 6px; border-radius: 3px; background: #e8e8ed;
+  overflow: hidden; margin-top: 6px;
+}
+
+.progress-fill {
+  height: 100%; border-radius: 3px;
+  background: var(--blue); transition: width 0.5s ease;
+}
+
+/* ===== Quick Action Buttons ===== */
+.quick-actions {
+  display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+}
+
+.quick-action {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 18px; border-radius: var(--radius);
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: var(--transition); font-family: inherit; color: var(--text);
+}
+
+.quick-action:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.quick-action .icon { font-size: 18px; }
+
+/* ===== Misc ===== */
+.text-muted { color: var(--text2); }
+.text-sm { font-size: 13px; }
+.mt-2 { margin-top: 8px; }
+.mt-4 { margin-top: 16px; }
+.mb-4 { margin-bottom: 16px; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.overflow-hidden { overflow: hidden; }
+
+/* ===== Responsive ===== */
+@media (max-width: 1200px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-2-1 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .sop-grid { grid-template-columns: repeat(2, 1fr); }
+  .room-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .sidebar { display: none !important; position: fixed !important; top: 0; left: 0; bottom: 0;
+    z-index: 300 !important; width: 260px; overflow-y: auto; background: #f9f9fb;
+    transform: translateX(-100%); transition: transform 0.25s ease; }
+  .sidebar.open { display: flex !important; flex-direction: column;
+    transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.18); }
+  .main { margin-left: 0 !important; padding: 16px; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .steps { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .step-line { display: none; }
+  .mobile-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 0 16px;
+  }
+  .mobile-menu-btn {
+    width: 40px; height: 40px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 5px; cursor: pointer;
+    font-family: inherit; flex-shrink: 0; padding: 0;
+  }
+  .mobile-menu-btn span {
+    display: block; width: 18px; height: 2px;
+    background: var(--text); border-radius: 1px;
+  }
+  .mobile-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35); z-index: 250;
+  }
+  .mobile-overlay.show { display: block !important; }
+}
+
+@media (min-width: 769px) {
+  .mobile-header, .mobile-overlay, .mobile-menu-btn { display: none !important; }
+  .sidebar { transform: translateX(0) !important; }
+}
+
+  /* ===== Particle Canvas ===== */
+  #particle-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ===== Page Transition ===== */
+  .page {
+    display: none; animation: fadeSlideIn 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .page.active { display: block; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Click Ripple ===== */
+  .ripple {
+    position: fixed; border-radius: 50%;
+    pointer-events: none; z-index: 999;
+    animation: rippleOut 0.6s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    0%   { width:0; height:0; opacity:0.5; background:rgba(0,113,227,0.2); }
+    100% { width:300px; height:300px; margin-left:-150px; margin-top:-150px; opacity:0; }
+  }
+
+  /* ===== Heart Burst ===== */
+  .heart-burst {
+    position: fixed; pointer-events:none; z-index:999;
+    font-size:24px; animation: heartFly 1s ease-out forwards;
+  }
+  @keyframes heartFly {
+    0%   { opacity:1; transform: translate(0,0) scale(1); }
+    100% { opacity:0; transform: translate(var(--hx), var(--hy)) scale(0); }
+  }
+
+  /* ===== Story Cards ===== */
+  .story-hero {
+    position: relative; border-radius: var(--radius-xl);
+    overflow: hidden; cursor: pointer; margin-bottom: 24px;
+    height: 320px; display: flex; align-items: flex-end;
+  }
+
+  .story-hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #ff9500 0%, #ff6b35 25%, #ff3b6f 50%, #af52de 75%, #0071e3 100%);
+    background-size: 400% 400%; animation: gradientShift 8s ease infinite;
+  }
+
+  @keyframes gradientShift {
+    0%,100% { background-position: 0% 50%; }
+    50%     { background-position: 100% 50%; }
+  }
+
+  .story-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(transparent 30%, rgba(0,0,0,0.7) 100%);
+  }
+
+  .story-hero-content {
+    position: relative; z-index:1; padding:32px; color:#fff;
+  }
+
+  .story-hero-content .label {
+    font-size:11px; font-weight:600; text-transform:uppercase;
+    letter-spacing:1px; opacity:0.8; margin-bottom:8px;
+  }
+
+  .story-hero-content h2 { font-size:28px; font-weight:700; margin-bottom:6px; letter-spacing:-0.3px; }
+  .story-hero-content p { font-size:15px; opacity:0.9; line-height:1.6; max-width:600px; }
+
+  .story-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-bottom: 24px;
+  }
+
+  .story-card {
+    background: var(--card); border-radius: var(--radius-lg);
+    overflow: hidden; cursor: pointer; transition: all 0.3s cubic-bezier(0.25,0.1,0.25,1);
+    border: 1px solid var(--border);
+  }
+
+  .story-card:hover {
+    transform: translateY(-4px); box-shadow: var(--shadow-lg);
+  }
+
+  .story-card-img {
+    height: 140px; position: relative; overflow: hidden;
+  }
+
+  .story-card-img .gradient {
+    position: absolute; inset: 0; transition: transform 0.5s ease;
+  }
+
+  .story-card:hover .story-card-img .gradient {
+    transform: scale(1.05);
+  }
+
+  .story-card-body { padding: 16px; }
+
+  .story-card-body .title {
+    font-size: 15px; font-weight: 600; margin-bottom: 6px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .story-card-body .excerpt {
+    font-size: 13px; color: var(--text2); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .story-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-top: 1px solid #f0f0f5;
+  }
+
+  .story-card-footer .author { font-size:12px; color:var(--text2); }
+  .story-card-footer .stats { font-size:12px; color:var(--text3); display:flex; gap:10px; }
+
+  .story-card-footer .like-btn {
+    cursor: pointer; transition: transform 0.2s; background:none; border:none;
+    font-size:14px; padding:2px 4px; font-family:inherit;
+  }
+
+  .story-card-footer .like-btn:hover { transform: scale(1.2); }
+  .story-card-footer .like-btn.liked { animation: heartPop 0.4s ease; }
+
+  @keyframes heartPop {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  /* ===== Volunteer Styles ===== */
+  .volunteer-hero {
+    background: linear-gradient(135deg, #34c759, #0071e3);
+    border-radius: var(--radius-xl); padding: 40px;
+    color: #fff; margin-bottom: 24px; position: relative;
+    overflow: hidden;
+  }
+
+  .volunteer-hero::after {
+    content: ''; position: absolute; right: -40px; top: -40px;
+    width: 240px; height: 240px; border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .volunteer-hero::before {
+    content: ''; position: absolute; right: 80px; bottom: -60px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .volunteer-hero h2 { font-size:28px; font-weight:700; margin-bottom:6px; position:relative; z-index:1; }
+  .volunteer-hero p { font-size:15px; opacity:0.9; position:relative; z-index:1; max-width:500px; }
+  .volunteer-hero .hero-stats {
+    display: flex; gap: 32px; margin-top: 20px; position: relative; z-index: 1;
+  }
+
+  .volunteer-hero .hero-stat .val { font-size:32px; font-weight:700; }
+  .volunteer-hero .hero-stat .lbl { font-size:13px; opacity:0.8; }
+
+  .opportunity-card {
+    background: var(--card); border-radius: var(--radius-lg);
+    padding: 20px; border: 1px solid var(--border);
+    transition: all 0.3s cubic-bezier(0.25,0.1,0.25,1);
+    cursor: pointer; margin-bottom: 12px;
+  }
+
+  .opportunity-card:hover {
+    transform: translateY(-2px); box-shadow: var(--shadow);
+  }
+
+  .opportunity-card .urgency {
+    display: inline-block; padding: 2px 10px; border-radius: 10px;
+    font-size: 11px; font-weight: 600; margin-bottom: 8px;
+  }
+
+  .opportunity-card .urgency.urgent { background:#ffeded; color:#d32f2f; }
+  .opportunity-card .urgency.normal { background:#e8f8ed; color:#1b8732; }
+
+  .volunteer-profile {
+    display: flex; align-items: center; gap: 12px; padding: 10px 0;
+    border-bottom: 1px solid #f0f0f5;
+  }
+
+  .volunteer-profile:last-child { border-bottom: none; }
+
+  .volunteer-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #fff; font-weight: 600; flex-shrink: 0;
+  }
+
+  .volunteer-badge-row {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;
+  }
+
+  .vol-badge {
+    font-size: 10px; padding: 2px 8px; border-radius: 10px;
+    font-weight: 600; letter-spacing: 0.2px;
+  }
+
+  .vol-badge.gold { background: #fff4e5; color: #cc7a00; }
+  .vol-badge.silver { background: #f0f0f5; color: #666; }
+  .vol-badge.bronze { background: #fef0e5; color: #b85c00; }
+
+  /* ===== Story Detail Modal ===== */
+  .story-full {
+    max-width: 680px; line-height: 1.9; font-size: 15px;
+  }
+
+  .story-full .quote {
+    font-size: 20px; font-weight: 500; color: var(--blue);
+    border-left: 3px solid var(--blue); padding-left: 16px;
+    margin: 20px 0; line-height: 1.6;
+  }
+
+  /* ===== Interaction buttons ===== */
+  .interact-bar {
+    display: flex; gap: 16px; align-items: center; padding: 12px 0;
+  }
+
+  .interact-btn {
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 6px 14px; border-radius: 18px; border: 1px solid var(--border);
+    background: #fff; font-size: 13px; transition: all 0.2s;
+    font-family: inherit; color: var(--text);
+  }
+
+  .interact-btn:hover { background: #f5f5f7; }
+  .interact-btn.liked { background: #ffeded; border-color: #ff3b30; color: #ff3b30; }
+  .interact-btn.saved { background: #e8f2fd; border-color: var(--blue); color: var(--blue); }
+
+  /* ===== Shift Calendar ===== */
+  .shift-slot {
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    margin-bottom: 6px; font-size:13px; display:flex;
+    justify-content:space-between; align-items:center;
+    transition: all 0.2s; cursor: pointer;
+  }
+
+  .shift-slot:hover { transform: translateX(2px); }
+  .shift-slot.open { background:#e8f8ed; }
+  .shift-slot.filled { background:#f0f0f5; }
+  .shift-slot.urgent-shift { background:#fff4e5; }
+
+  /* ===== City Switcher ===== */
+  .city-switcher {
+    display: flex; background: #e8e8ed;
+    border-radius: 10px; padding: 3px; gap: 2px;
+  }
+
+  .city-option {
+    padding: 6px 14px; border-radius: 8px; border: none;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: all 0.2s ease; font-family: inherit;
+    background: transparent; color: var(--text2);
+  }
+
+  .city-option:hover { color: var(--text); }
+  .city-option.active {
+    background: #fff; color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  /* ===== Sidebar City Switcher (compact) ===== */
+  .city-switcher-sidebar {
+    display: flex; flex-wrap: wrap; gap: 3px;
+  }
+
+  .city-opt {
+    padding: 4px 10px; border-radius: 6px; border: none;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: all 0.2s ease; font-family: inherit;
+    background: transparent; color: var(--text3);
+  }
+
+  .city-opt:hover { color: var(--text); background: rgba(0,0,0,0.03); }
+  .city-opt.active {
+    background: var(--blue); color: #fff;
+  }
+
+  /* ===== Approval Progress (3-level) ===== */
+  .approval-steps {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 20px; padding: 16px 20px;
+    background: #f5f5f7; border-radius: var(--radius);
+  }
+
+  .approval-step {
+    display: flex; align-items: center; gap: 8px;
+    flex: 1; position: relative;
+  }
+
+  .approval-dot {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    background: #e0e0e5; color: var(--text3); transition: all 0.3s;
+  }
+
+  .approval-step.current .approval-dot {
+    background: var(--blue); color: #fff; box-shadow: 0 2px 8px rgba(0,113,227,0.3);
+  }
+
+  .approval-step.done .approval-dot {
+    background: var(--green); color: #fff;
+  }
+
+  .approval-step.rejected .approval-dot {
+    background: var(--red); color: #fff;
+  }
+
+  .approval-info { font-size: 12px; line-height: 1.4; }
+  .approval-info .level-name { font-weight: 600; font-size: 13px; }
+  .approval-info .level-role { color: var(--text2); }
+  .approval-info .level-status { font-size: 11px; }
+
+  .approval-connector {
+    flex: 1; height: 2px; background: #e0e0e5;
+    margin: 0 8px; min-width: 20px; transition: background 0.3s;
+  }
+
+  .approval-connector.done { background: var(--green); }
+
+  .approval-history-item {
+    display: flex; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid #f5f5f7; font-size: 13px;
+  }
+
+  .approval-history-item .action-icon {
+    width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  /* ===== Responsive additions ===== */
+  @media (max-width: 1200px) {
+    .story-grid { grid-template-columns: repeat(2, 1fr); }
+    .story-hero { height: 240px; }
+  }
+
+  @media (max-width: 768px) {
+    .story-grid { grid-template-columns: 1fr; }
+    .story-hero { height: 200px; }
+    .story-hero-content h2 { font-size: 22px; }
+    .volunteer-hero .hero-stats { flex-wrap: wrap; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particle Canvas -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ========== SIDEBAR ========== -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div>
+      <div class="text">加油小葵</div>
+      <div class="sub">异地就医支持平台</div>
+    </div>
+  </div>
+
+  <div style="padding:4px 16px 10px;">
+    <div class="city-switcher-sidebar" id="city-switcher-sidebar">
+      <button class="city-opt active" data-city="beijing">北京</button>
+      <button class="city-opt" data-city="shanghai">上海</button>
+      <button class="city-opt" data-city="guangzhou">广州</button>
+      <button class="city-opt" data-city="chengdu">成都</button>
+      <button class="city-opt" data-city="wuhan">武汉</button>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-title">概览</div>
+      <a class="nav-item active" data-page="dashboard">
+        <span>📊</span> 首页概览
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">核心流程</div>
+      <a class="nav-item" data-page="applications">
+        <span>📝</span> 申请管理
+        <span class="badge">3</span>
+      </a>
+      <a class="nav-item" data-page="reviews">
+        <span>🔍</span> 审核管理
+        <span class="badge">2</span>
+      </a>
+      <a class="nav-item" data-page="checkin">
+        <span>🏠</span> 入住管理
+      </a>
+      <a class="nav-item" data-page="checkout">
+        <span>🚪</span> 退房管理
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">运营管理</div>
+      <a class="nav-item" data-page="operations">
+        <span>📋</span> 日常运营
+      </a>
+      <a class="nav-item" data-page="activities">
+        <span>🎯</span> 活动管理
+      </a>
+      <a class="nav-item" data-page="homes">
+        <span>🏡</span> 小家管理
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">温暖与力量</div>
+      <a class="nav-item" data-page="stories">
+        <span>💛</span> 暖心故事
+      </a>
+      <a class="nav-item" data-page="volunteers">
+        <span>🤝</span> 志愿者
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">知识与资源</div>
+      <a class="nav-item" data-page="sop">
+        <span>📖</span> SOP 知识库
+      </a>
+      <a class="nav-item" data-page="resources">
+        <span>🗺️</span> 资源中心
+      </a>
+      <a class="nav-item" data-page="community">
+        <span>💬</span> 社区互助
+      </a>
+    </div>
+  </nav>
+
+  <div style="padding:16px 20px;border-top:1px solid var(--border);font-size:12px;color:var(--text3);">
+    加油小葵 v1.0 — 让异地求医不再孤单
+  </div>
+</aside>
+
+<!-- Mobile overlay -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileMenu()"></div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<main class="main">
+<div class="mobile-header">
+  <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </button>
+  <div>
+    <div style="font-weight:700;font-size:16px;">加油小葵</div>
+    <div class="text-sm text-muted">异地就医支持平台</div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<section class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">首页概览</h1>
+      <p class="page-subtitle" id="dashboard-subtitle">欢迎回来，今天是 2026年5月25日 星期一</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="navigateTo('applications'); setTimeout(()=>openNewApplication(),200)">+ 新建申请</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" id="dashboard-stats">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f2fd;">📝</div>
+      <div>
+        <div class="stat-value">128</div>
+        <div class="stat-label">总申请数</div>
+        <div class="stat-change">↑ 12% 较上月</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f8ed;">🏠</div>
+      <div>
+        <div class="stat-value">36</div>
+        <div class="stat-label">当前入住家庭</div>
+        <div class="stat-change">↑ 3 较上周</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fff4e5;">⏳</div>
+      <div>
+        <div class="stat-value">5</div>
+        <div class="stat-label">待审核申请</div>
+        <div class="stat-change" style="color:var(--orange);">需处理</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#f5e8ff;">🎯</div>
+      <div>
+        <div class="stat-value">12</div>
+        <div class="stat-label">本月活动场次</div>
+        <div class="stat-change">↑ 4 场待举办</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workflow Overview -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <span class="card-title">🌻 全流程概览：申请 → 审核 → 入住 → 退房</span>
+    </div>
+    <div class="steps">
+      <div class="step done">
+        <div class="step-circle">1</div>
+        <div class="step-content">
+          <div class="step-title">提交申请</div>
+          <div class="step-desc">填写家庭信息与需求</div>
+        </div>
+      </div>
+      <div class="step-line done"></div>
+      <div class="step active">
+        <div class="step-circle">2</div>
+        <div class="step-content">
+          <div class="step-title">审核评估</div>
+          <div class="step-desc">资质审核与需求匹配</div>
+        </div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <div class="step-circle">3</div>
+        <div class="step-content">
+          <div class="step-title">办理入住</div>
+          <div class="step-desc">分配房间与生活安置</div>
+        </div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <div class="step-circle">4</div>
+        <div class="step-content">
+          <div class="step-title">安心居住</div>
+          <div class="step-desc">日常运营与活动支持</div>
+        </div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <div class="step-circle">5</div>
+        <div class="step-content">
+          <div class="step-title">办理退房</div>
+          <div class="step-desc">反馈收集与后续关怀</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Recent Applications -->
+    <div class="card overflow-hidden">
+      <div class="card-header">
+        <span class="card-title">📋 最近申请</span>
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('applications')">查看全部</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>申请人</th><th>患者</th><th>目标医院</th><th>状态</th><th>日期</th></tr>
+          </thead>
+          <tbody id="dashboard-recent-apps">
+            <tr><td>张明</td><td>张小宇</td><td>北京儿童医院</td><td><span class="badge badge-pending">待审核</span></td><td>05-24</td></tr>
+            <tr><td>李芳</td><td>李国栋</td><td>上海肿瘤医院</td><td><span class="badge badge-reviewing">审核中</span></td><td>05-23</td></tr>
+            <tr><td>王丽华</td><td>陈小明</td><td>北京协和医院</td><td><span class="badge badge-approved">已通过</span></td><td>05-22</td></tr>
+            <tr><td>赵强</td><td>赵文博</td><td>华西医院</td><td><span class="badge badge-checked-in">已入住</span></td><td>05-20</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Upcoming Activities -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📅 近期活动</span>
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('activities')">查看全部</button>
+      </div>
+      <div id="dashboard-activities">
+      <div class="activity-card">
+        <div class="activity-date">
+          <span class="day">28</span>
+          <span class="month">5月</span>
+        </div>
+        <div class="activity-info">
+          <div class="title">儿童心理支持小组</div>
+          <div class="meta">🕐 14:00-16:00 · 📍 活动室A · 👥 12人报名</div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="activity-date">
+          <span class="day">30</span>
+          <span class="month">5月</span>
+        </div>
+        <div class="activity-info">
+          <div class="title">家属护理知识讲座</div>
+          <div class="meta">🕐 10:00-11:30 · 📍 多功能厅 · 👥 25人报名</div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="activity-date">
+          <span class="day">06</span>
+          <span class="month">6月</span>
+        </div>
+        <div class="activity-info">
+          <div class="title">端午节包粽子活动</div>
+          <div class="meta">🕐 15:00-17:00 · 📍 公共厨房 · 👥 30人报名</div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Room Occupancy -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">🏠 小家入住情况概览</span>
+      <button class="btn btn-sm btn-outline" onclick="navigateTo('homes')">管理小家</button>
+    </div>
+    <div class="room-grid" id="dashboard-rooms">
+      <div class="room-card occupied" onclick="openRoomDetail('101')">
+        <div class="room-num">101</div>
+        <div class="room-status" style="color:var(--orange);">已入住</div>
+        <div class="room-people">张明一家 · 3人</div>
+        <div class="progress-bar mt-2"><div class="progress-fill" style="width:60%;background:var(--orange);"></div></div>
+        <div class="text-sm text-muted mt-2">已住18天 / 预计30天</div>
+      </div>
+      <div class="room-card occupied" onclick="openRoomDetail('102')">
+        <div class="room-num">102</div>
+        <div class="room-status" style="color:var(--orange);">已入住</div>
+        <div class="room-people">李芳一家 · 2人</div>
+        <div class="progress-bar mt-2"><div class="progress-fill" style="width:30%;background:var(--orange);"></div></div>
+        <div class="text-sm text-muted mt-2">已住6天 / 预计20天</div>
+      </div>
+      <div class="room-card available" onclick="openRoomDetail('103')">
+        <div class="room-num">103</div>
+        <div class="room-status" style="color:var(--green);">空闲</div>
+        <div class="room-people">可容纳 3人</div>
+      </div>
+      <div class="room-card available" onclick="openRoomDetail('104')">
+        <div class="room-num">104</div>
+        <div class="room-status" style="color:var(--green);">空闲</div>
+        <div class="room-people">可容纳 2人</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== APPLICATIONS PAGE ===== -->
+<section class="page" id="page-applications">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">申请管理</h1>
+      <p class="page-subtitle">管理所有异地就医家庭的入住申请</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openNewApplication()">+ 新建申请</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="tabs" id="app-tabs">
+      <button class="tab active" data-filter="all">全部申请</button>
+      <button class="tab" data-filter="pending">待审核</button>
+      <button class="tab" data-filter="reviewing">审核中</button>
+      <button class="tab" data-filter="approved">已通过</button>
+      <button class="tab" data-filter="rejected">已拒绝</button>
+    </div>
+    <div class="filters-bar">
+      <div class="search-box">
+        <span class="icon">🔍</span>
+        <input type="text" placeholder="搜索申请人、患者姓名...">
+      </div>
+      <select class="form-select" style="width:140px;">
+        <option>全部医院</option>
+        <option>北京儿童医院</option>
+        <option>上海肿瘤医院</option>
+        <option>北京协和医院</option>
+        <option>华西医院</option>
+      </select>
+      <select class="form-select" style="width:140px;">
+        <option>全部时间</option>
+        <option>最近7天</option>
+        <option>最近30天</option>
+        <option>最近3个月</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Application Table -->
+  <div class="card overflow-hidden">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>申请编号</th><th>申请人</th><th>患者</th><th>关系</th><th>目标医院</th><th>科室</th><th>预计入住</th><th>人数</th><th>状态</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:monospace;font-size:13px;">APP-2026-0042</td>
+            <td>张明</td><td>张小宇</td><td>父子</td>
+            <td>北京儿童医院</td><td>血液科</td><td>2026-06-01</td><td>3人</td>
+            <td><span class="badge badge-pending">待审核</span></td>
+            <td>
+              <button class="btn btn-sm btn-outline" onclick="viewApplication('APP-2026-0042')">查看</button>
+              <button class="btn btn-sm btn-primary" style="margin-left:4px;" onclick="navigateTo('reviews')">审核</button>
+            </td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;font-size:13px;">APP-2026-0041</td>
+            <td>李芳</td><td>李国栋</td><td>父女</td>
+            <td>上海肿瘤医院</td><td>肿瘤内科</td><td>2026-05-28</td><td>2人</td>
+            <td><span class="badge badge-reviewing">审核中</span></td>
+            <td><button class="btn btn-sm btn-outline" onclick="viewApplication('APP-2026-0041')">查看</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;font-size:13px;">APP-2026-0040</td>
+            <td>王丽华</td><td>陈小明</td><td>母子</td>
+            <td>北京协和医院</td><td>神经外科</td><td>2026-05-25</td><td>2人</td>
+            <td><span class="badge badge-approved">已通过</span></td>
+            <td><button class="btn btn-sm btn-outline" onclick="viewApplication('APP-2026-0040')">查看</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;font-size:13px;">APP-2026-0039</td>
+            <td>赵强</td><td>赵文博</td><td>父子</td>
+            <td>华西医院</td><td>心脏外科</td><td>2026-05-20</td><td>3人</td>
+            <td><span class="badge badge-checked-in">已入住</span></td>
+            <td><button class="btn btn-sm btn-outline" onclick="viewApplication('APP-2026-0039')">查看</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;font-size:13px;">APP-2026-0038</td>
+            <td>陈刚</td><td>陈雨桐</td><td>父女</td>
+            <td>中山大学肿瘤医院</td><td>放疗科</td><td>2026-05-15</td><td>2人</td>
+            <td><span class="badge badge-rejected">已拒绝</span></td>
+            <td><button class="btn btn-sm btn-outline" onclick="viewApplication('APP-2026-0038')">查看</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REVIEWS PAGE ===== -->
+<section class="page" id="page-reviews">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">审核管理</h1>
+      <p class="page-subtitle">审核申请资质，匹配小家资源</p>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="tabs">
+      <button class="tab active">待审核 (2)</button>
+      <button class="tab">审核中 (3)</button>
+      <button class="tab">已完成 (42)</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Review Queue -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⏳ 待审核队列</span>
+      </div>
+      <div style="padding:8px 0;">
+        <div style="padding:14px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;cursor:pointer;" onclick="openReviewModal('APP-2026-0042')">
+          <div class="flex-between mb-4">
+            <span style="font-weight:600;">APP-2026-0042</span>
+            <span class="badge badge-pending">待审核</span>
+          </div>
+          <div style="font-size:14px;">张明 为 张小宇（子）申请 — 北京儿童医院 血液科</div>
+          <div class="text-sm text-muted mt-2">提交时间：2026-05-24 16:30 · 预计入住：2026-06-01</div>
+        </div>
+        <div style="padding:14px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;cursor:pointer;" onclick="openReviewModal('APP-2026-0043')">
+          <div class="flex-between mb-4">
+            <span style="font-weight:600;">APP-2026-0043</span>
+            <span class="badge badge-pending">待审核</span>
+          </div>
+          <div style="font-size:14px;">刘美玲 为 周浩然（子）申请 — 上海儿童医学中心 心胸外科</div>
+          <div class="text-sm text-muted mt-2">提交时间：2026-05-25 09:15 · 预计入住：2026-06-05</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review Detail Panel -->
+    <div class="card" id="review-detail-panel">
+      <div class="card-header">
+        <span class="card-title">📄 审核详情</span>
+      </div>
+      <div style="text-align:center;padding:40px 20px;color:var(--text3);">
+        <div style="font-size:40px;margin-bottom:12px;">👈</div>
+        <div>请从左侧选择一个待审核申请</div>
+        <div class="text-sm mt-2">点击申请卡片查看详情并审核</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHECK-IN PAGE ===== -->
+<section class="page" id="page-checkin">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">入住管理</h1>
+      <p class="page-subtitle">管理家庭入住流程、房间分配与生活安置</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openNewCheckin()">+ 办理入住</button>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="tabs">
+      <button class="tab active">全部入住</button>
+      <button class="tab">当前入住</button>
+      <button class="tab">即将到期</button>
+      <button class="tab">已退房</button>
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>入住编号</th><th>家庭</th><th>房间号</th><th>人数</th><th>入住日期</th><th>预计退房</th><th>已住天数</th><th>状态</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:monospace;">CI-2026-0036</td>
+            <td>张明一家</td><td>101</td><td>3人</td><td>2026-05-07</td><td>2026-06-06</td><td>18天</td>
+            <td><span class="badge badge-checked-in">居住中</span></td>
+            <td>
+              <button class="btn btn-sm btn-outline">详情</button>
+              <button class="btn btn-sm btn-outline" style="margin-left:4px;color:var(--orange);border-color:var(--orange);" onclick="navigateTo('checkout')">办理退房</button>
+            </td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;">CI-2026-0035</td>
+            <td>李芳一家</td><td>102</td><td>2人</td><td>2026-05-19</td><td>2026-06-08</td><td>6天</td>
+            <td><span class="badge badge-checked-in">居住中</span></td>
+            <td><button class="btn btn-sm btn-outline">详情</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;">CI-2026-0034</td>
+            <td>赵强一家</td><td>201</td><td>3人</td><td>2026-05-20</td><td>2026-07-20</td><td>5天</td>
+            <td><span class="badge badge-checked-in">居住中</span></td>
+            <td><button class="btn btn-sm btn-outline">详情</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;">CI-2026-0033</td>
+            <td>孙桂英一家</td><td>202</td><td>2人</td><td>2026-04-15</td><td>2026-05-15</td><td>30天</td>
+            <td><span class="badge badge-checked-out">已退房</span></td>
+            <td><button class="btn btn-sm btn-outline">详情</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHECK-OUT PAGE ===== -->
+<section class="page" id="page-checkout">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">退房管理</h1>
+      <p class="page-subtitle">办理退房手续、收集反馈、安排后续关怀</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔄 退房流程指引</span></div>
+      <div style="padding:10px 0;">
+        <div class="steps" style="flex-direction:column;align-items:flex-start;gap:0;">
+          <div class="step done" style="width:100%;">
+            <div class="step-circle">1</div>
+            <div class="step-content">
+              <div class="step-title">提交退房申请</div>
+              <div class="step-desc">提前3天告知退房意向</div>
+            </div>
+          </div>
+          <div style="width:2px;height:20px;background:var(--green);margin-left:15px;"></div>
+          <div class="step active" style="width:100%;">
+            <div class="step-circle">2</div>
+            <div class="step-content">
+              <div class="step-title">房间检查</div>
+              <div class="step-desc">确认房间设施完好</div>
+            </div>
+          </div>
+          <div style="width:2px;height:20px;background:#e8e8ed;margin-left:15px;"></div>
+          <div class="step" style="width:100%;">
+            <div class="step-circle">3</div>
+            <div class="step-content">
+              <div class="step-title">满意度反馈</div>
+              <div class="step-desc">填写服务评价与建议</div>
+            </div>
+          </div>
+          <div style="width:2px;height:20px;background:#e8e8ed;margin-left:15px;"></div>
+          <div class="step" style="width:100%;">
+            <div class="step-circle">4</div>
+            <div class="step-content">
+              <div class="step-title">办理离宿</div>
+              <div class="step-desc">归还钥匙、确认离宿</div>
+            </div>
+          </div>
+          <div style="width:2px;height:20px;background:#e8e8ed;margin-left:15px;"></div>
+          <div class="step" style="width:100%;">
+            <div class="step-circle">5</div>
+            <div class="step-content">
+              <div class="step-title">后续关怀</div>
+              <div class="step-desc">定期回访、持续支持</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">📊 退房统计</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div style="text-align:center;padding:16px;background:#f5f5f7;border-radius:var(--radius);">
+          <div style="font-size:28px;font-weight:700;">42</div>
+          <div style="font-size:13px;color:var(--text2);">累计退房家庭</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#f5f5f7;border-radius:var(--radius);">
+          <div style="font-size:28px;font-weight:700;">4.8</div>
+          <div style="font-size:13px;color:var(--text2);">平均满意度 / 5</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#f5f5f7;border-radius:var(--radius);">
+          <div style="font-size:28px;font-weight:700;">28</div>
+          <div style="font-size:13px;color:var(--text2);">平均居住天数</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#f5f5f7;border-radius:var(--radius);">
+          <div style="font-size:28px;font-weight:700;">95%</div>
+          <div style="font-size:13px;color:var(--text2);">会推荐给他人</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DAILY OPERATIONS PAGE ===== -->
+<section class="page" id="page-operations">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">日常运营</h1>
+      <p class="page-subtitle">管理小家日常事务、公告通知与任务分配</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openNewTask()">+ 新建任务</button>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <!-- Task Board -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📌 待办任务</span>
+        <span class="badge badge-pending">4</span>
+      </div>
+      <div style="padding:6px 0;">
+        <div style="padding:10px 12px;background:#fff4e5;border-radius:8px;margin-bottom:8px;font-size:13px;">
+          <div style="font-weight:600;">🔴 高优：采购生活物资</div>
+          <div class="text-muted">采购洗发水、沐浴露、纸巾等</div>
+          <div class="text-sm text-muted mt-2">负责人：王姐 · 截止：今天</div>
+        </div>
+        <div style="padding:10px 12px;background:#f5f5f7;border-radius:8px;margin-bottom:8px;font-size:13px;">
+          <div style="font-weight:600;">检查102房间空调</div>
+          <div class="text-muted">住户反馈空调制冷效果不佳</div>
+          <div class="text-sm text-muted mt-2">负责人：老张 · 截止：明天</div>
+        </div>
+        <div style="padding:10px 12px;background:#f5f5f7;border-radius:8px;margin-bottom:8px;font-size:13px;">
+          <div style="font-weight:600;">更新公告栏信息</div>
+          <div class="text-muted">更新本月活动安排和医院班车时间</div>
+          <div class="text-sm text-muted mt-2">负责人：小李 · 截止：05-28</div>
+        </div>
+        <div style="padding:10px 12px;background:#f5f5f7;border-radius:8px;font-size:13px;">
+          <div style="font-weight:600;">月末物资盘点</div>
+          <div class="text-muted">统计库存并提交采购清单</div>
+          <div class="text-sm text-muted mt-2">负责人：王姐 · 截止：05-31</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Announcements -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📢 公告通知</span>
+        <button class="btn btn-sm btn-outline">+ 发布</button>
+      </div>
+      <div style="padding:6px 0;">
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:3px;">重要通知</div>
+          <div style="font-weight:600;font-size:14px;">6月1日起调整公共厨房使用时间</div>
+          <div class="text-sm text-muted">05-25 · 管理员</div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-size:12px;color:var(--orange);font-weight:600;margin-bottom:3px;">活动提醒</div>
+          <div style="font-weight:600;font-size:14px;">本周六儿童节庆祝活动，欢迎参加</div>
+          <div class="text-sm text-muted">05-24 · 活动组</div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:3px;">生活贴士</div>
+          <div style="font-weight:600;font-size:14px;">医院周边新增便民药店，24小时营业</div>
+          <div class="text-sm text-muted">05-23 · 管理员</div>
+        </div>
+        <div style="padding:10px 0;">
+          <div style="font-size:12px;color:var(--text3);font-weight:600;margin-bottom:3px;">一般</div>
+          <div style="font-weight:600;font-size:14px;">洗衣房新增烘干机已投入使用</div>
+          <div class="text-sm text-muted">05-22 · 管理员</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">📊 运营数据</span></div>
+      <div style="display:grid;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <span class="text-sm">物资充足率</span>
+          <span style="font-weight:600;color:var(--green);">92%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <span class="text-sm">今日用餐人数</span>
+          <span style="font-weight:600;">18人</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <span class="text-sm">班车今日使用</span>
+          <span style="font-weight:600;">4次</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <span class="text-sm">志愿者在岗</span>
+          <span style="font-weight:600;">6人</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;">
+          <span class="text-sm">本月投诉建议</span>
+          <span style="font-weight:600;color:var(--green);">0条</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ACTIVITIES PAGE ===== -->
+<section class="page" id="page-activities">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">活动管理</h1>
+      <p class="page-subtitle">策划、组织和管理小家各类活动</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openNewActivity()">+ 新建活动</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Activity List -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📅 活动列表</span>
+        <div class="tabs" style="margin:0;">
+          <button class="tab active" style="font-size:12px;">即将进行</button>
+          <button class="tab" style="font-size:12px;">已结束</button>
+          <button class="tab" style="font-size:12px;">全部</button>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="activity-date">
+          <span class="day">28</span><span class="month">5月</span>
+        </div>
+        <div class="activity-info">
+          <div class="title">儿童心理支持小组</div>
+          <div class="meta">🕐 14:00-16:00 · 📍 活动室A</div>
+          <div class="meta">👥 12人报名 · 🏷️ 心理支持</div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="activity-date">
+          <span class="day">30</span><span class="month">5月</span>
+        </div>
+        <div class="activity-info">
+          <div class="title">家属护理知识讲座</div>
+          <div class="meta">🕐 10:00-11:30 · 📍 多功能厅</div>
+          <div class="meta">👥 25人报名 · 🏷️ 健康宣教</div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="activity-date">
+          <span class="day">01</span><span class="month">6月</span>
+        </div>
+        <div class="activity-info">
+          <div class="title">六一儿童节特别活动</div>
+          <div class="meta">🕐 14:00-17:00 · 📍 户外花园</div>
+          <div class="meta">👥 30人报名 · 🏷️ 节日庆祝</div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="activity-date">
+          <span class="day">06</span><span class="month">6月</span>
+        </div>
+        <div class="activity-info">
+          <div class="title">端午节包粽子活动</div>
+          <div class="meta">🕐 15:00-17:00 · 📍 公共厨房</div>
+          <div class="meta">👥 30人报名 · 🏷️ 传统文化</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity Calendar -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📆 活动日历</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn btn-sm btn-icon btn-outline">◀</button>
+          <span style="font-weight:600;">2026年5月</span>
+          <button class="btn btn-sm btn-icon btn-outline">▶</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px;">
+        <div style="font-size:11px;color:var(--text3);padding:6px;">日</div>
+        <div style="font-size:11px;color:var(--text3);padding:6px;">一</div>
+        <div style="font-size:11px;color:var(--text3);padding:6px;">二</div>
+        <div style="font-size:11px;color:var(--text3);padding:6px;">三</div>
+        <div style="font-size:11px;color:var(--text3);padding:6px;">四</div>
+        <div style="font-size:11px;color:var(--text3);padding:6px;">五</div>
+        <div style="font-size:11px;color:var(--text3);padding:6px;">六</div>
+        <!-- Calendar days -->
+        <div style="padding:8px;color:var(--text3);">26</div>
+        <div style="padding:8px;color:var(--text3);">27</div>
+        <div style="padding:8px;color:var(--text3);">28</div>
+        <div style="padding:8px;color:var(--text3);">29</div>
+        <div style="padding:8px;color:var(--text3);">30</div>
+        <div style="padding:8px;">1</div>
+        <div style="padding:8px;">2</div>
+        <div style="padding:8px;">3</div><div style="padding:8px;">4</div><div style="padding:8px;">5</div>
+        <div style="padding:8px;">6</div><div style="padding:8px;">7</div><div style="padding:8px;">8</div>
+        <div style="padding:8px;">9</div><div style="padding:8px;">10</div><div style="padding:8px;">11</div>
+        <div style="padding:8px;">12</div><div style="padding:8px;">13</div><div style="padding:8px;">14</div>
+        <div style="padding:8px;">15</div><div style="padding:8px;">16</div><div style="padding:8px;">17</div>
+        <div style="padding:8px;">18</div><div style="padding:8px;">19</div><div style="padding:8px;">20</div>
+        <div style="padding:8px;">21</div><div style="padding:8px;">22</div><div style="padding:8px;">23</div>
+        <div style="padding:8px;">24</div>
+        <div style="padding:8px;background:var(--blue);color:#fff;border-radius:50%;font-weight:600;">25</div>
+        <div style="padding:8px;">26</div><div style="padding:8px;">27</div>
+        <div style="padding:8px;background:var(--blue-light);border-radius:50%;position:relative;">28<span style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;background:var(--blue);border-radius:50%;"></span></div>
+        <div style="padding:8px;">29</div>
+        <div style="padding:8px;background:var(--blue-light);border-radius:50%;position:relative;">30<span style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;background:var(--blue);border-radius:50%;"></span></div>
+        <div style="padding:8px;">31</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOMES MANAGEMENT PAGE ===== -->
+<section class="page" id="page-homes">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">小家管理</h1>
+      <p class="page-subtitle">管理各个小家分院、房间与设施</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline">+ 添加小家</button>
+      <button class="btn btn-primary">+ 添加房间</button>
+    </div>
+  </div>
+
+  <div class="grid-2-1">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🏡 北京小家 — 房间管理</span>
+        <select class="form-select" style="width:160px;">
+          <option>北京小家</option>
+          <option>上海小家</option>
+          <option>广州小家</option>
+        </select>
+      </div>
+      <div class="room-grid">
+        <div class="room-card occupied" onclick="openRoomDetail('101')">
+          <div class="room-num">101</div>
+          <div class="room-status" style="color:var(--orange);">已入住</div>
+          <div class="room-people">张明一家 · 3人 · 至06-06</div>
+        </div>
+        <div class="room-card occupied" onclick="openRoomDetail('102')">
+          <div class="room-num">102</div>
+          <div class="room-status" style="color:var(--orange);">已入住</div>
+          <div class="room-people">李芳一家 · 2人 · 至06-08</div>
+        </div>
+        <div class="room-card available" onclick="openRoomDetail('103')">
+          <div class="room-num">103</div>
+          <div class="room-status" style="color:var(--green);">空闲</div>
+          <div class="room-people">双人间 · 独立卫浴</div>
+        </div>
+        <div class="room-card available" onclick="openRoomDetail('104')">
+          <div class="room-num">104</div>
+          <div class="room-status" style="color:var(--green);">空闲</div>
+          <div class="room-people">双人间 · 公共卫浴</div>
+        </div>
+        <div class="room-card available" onclick="openRoomDetail('201')">
+          <div class="room-num">201</div>
+          <div class="room-status" style="color:var(--green);">空闲</div>
+          <div class="room-people">三人间 · 独立卫浴</div>
+        </div>
+        <div class="room-card occupied" onclick="openRoomDetail('202')">
+          <div class="room-num">202</div>
+          <div class="room-status" style="color:var(--orange);">已入住</div>
+          <div class="room-people">赵强一家 · 3人 · 至07-20</div>
+        </div>
+        <div class="room-card available" onclick="openRoomDetail('203')">
+          <div class="room-num">203</div>
+          <div class="room-status" style="color:var(--green);">空闲</div>
+          <div class="room-people">单人间 · 公共卫浴</div>
+        </div>
+        <div class="room-card maintenance" onclick="openRoomDetail('301')">
+          <div class="room-num">301</div>
+          <div class="room-status" style="color:var(--text3);">维护中</div>
+          <div class="room-people">空调维修 · 预计05-28</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">📊 小家统计</span></div>
+      <div style="display:grid;gap:12px;">
+        <div style="padding:14px;background:#f5f5f7;border-radius:var(--radius);">
+          <div style="font-size:24px;font-weight:700;">8</div>
+          <div class="text-sm text-muted">总房间数</div>
+        </div>
+        <div style="padding:14px;background:#f5f5f7;border-radius:var(--radius);">
+          <div style="font-size:24px;font-weight:700;">3</div>
+          <div class="text-sm text-muted">当前入住家庭</div>
+        </div>
+        <div style="padding:14px;background:#f5f5f7;border-radius:var(--radius);">
+          <div style="font-size:24px;font-weight:700;">37.5%</div>
+          <div class="text-sm text-muted">入住率</div>
+          <div class="progress-bar mt-2"><div class="progress-fill" style="width:37.5%;"></div></div>
+        </div>
+        <div style="padding:14px;background:#f5f5f7;border-radius:var(--radius);">
+          <div style="font-size:24px;font-weight:700;">1</div>
+          <div class="text-sm text-muted">维护中房间</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SOP KNOWLEDGE BASE ===== -->
+<section class="page" id="page-sop">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">SOP 知识库</h1>
+      <p class="page-subtitle">标准化流程文档、最佳实践与经验沉淀</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline">📥 导入文档</button>
+      <button class="btn btn-primary">+ 新建 SOP</button>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="tabs">
+      <button class="tab active">全部</button>
+      <button class="tab">申请流程</button>
+      <button class="tab">入住管理</button>
+      <button class="tab">运营规范</button>
+      <button class="tab">活动策划</button>
+      <button class="tab">应急处理</button>
+    </div>
+  </div>
+
+  <div class="sop-grid">
+    <div class="sop-card" onclick="openSopDetail('sop-1')">
+      <div class="cat">📝 申请流程</div>
+      <div class="title">入住申请标准流程</div>
+      <div class="desc">从接收申请到审核通过的全流程操作规范，包含资质审核清单和沟通话术模板。</div>
+      <div class="text-sm text-muted mt-2">更新于 2026-05-20 · v2.3</div>
+    </div>
+    <div class="sop-card" onclick="openSopDetail('sop-2')">
+      <div class="cat">🏠 入住管理</div>
+      <div class="title">新家庭入住接待 SOP</div>
+      <div class="desc">新家庭到达后的接待流程，包含环境介绍、物资发放、生活指南和注意事项告知。</div>
+      <div class="text-sm text-muted mt-2">更新于 2026-05-18 · v1.5</div>
+    </div>
+    <div class="sop-card" onclick="openSopDetail('sop-3')">
+      <div class="cat">🚪 退房管理</div>
+      <div class="title">退房办理标准流程</div>
+      <div class="desc">退房检查、满意度调查、房间清理、钥匙回收等标准操作步骤和检查清单。</div>
+      <div class="text-sm text-muted mt-2">更新于 2026-05-15 · v1.2</div>
+    </div>
+    <div class="sop-card" onclick="openSopDetail('sop-4')">
+      <div class="cat">📋 运营规范</div>
+      <div class="title">日常运营管理手册</div>
+      <div class="desc">物资采购、卫生清洁、安全管理、设施维护等日常运营工作的标准化流程。</div>
+      <div class="text-sm text-muted mt-2">更新于 2026-05-12 · v3.1</div>
+    </div>
+    <div class="sop-card" onclick="openSopDetail('sop-5')">
+      <div class="cat">🎯 活动策划</div>
+      <div class="title">活动策划与执行 SOP</div>
+      <div class="desc">从活动立项、预算审批、宣传招募到现场执行和效果评估的完整流程。</div>
+      <div class="text-sm text-muted mt-2">更新于 2026-05-10 · v1.0</div>
+    </div>
+    <div class="sop-card" onclick="openSopDetail('sop-6')">
+      <div class="cat">🚨 应急处理</div>
+      <div class="title">突发事件应急预案</div>
+      <div class="desc">医疗紧急情况、火灾、自然灾害等突发事件的应急处理流程和联系人清单。</div>
+      <div class="text-sm text-muted mt-2">更新于 2026-05-08 · v2.0</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESOURCE CENTER ===== -->
+<section class="page" id="page-resources">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">资源中心</h1>
+      <p class="page-subtitle">医院信息、周边生活资源、医保政策与交通指南</p>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <!-- Hospital Directory -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🏥 医院名录</span></div>
+      <div style="padding:6px 0;">
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-weight:600;">北京儿童医院</div>
+          <div class="text-sm text-muted">特色：血液科、神经科 · 三甲</div>
+          <div class="text-sm text-muted">地址：北京市西城区南礼士路56号</div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-weight:600;">上海肿瘤医院</div>
+          <div class="text-sm text-muted">特色：肿瘤内科、放疗科 · 三甲</div>
+          <div class="text-sm text-muted">地址：上海市徐汇区东安路270号</div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-weight:600;">北京协和医院</div>
+          <div class="text-sm text-muted">特色：综合实力强、罕见病 · 三甲</div>
+          <div class="text-sm text-muted">地址：北京市东城区帅府园1号</div>
+        </div>
+        <div style="padding:10px 0;">
+          <div style="font-weight:600;">华西医院</div>
+          <div class="text-sm text-muted">特色：心脏外科、移植 · 三甲</div>
+          <div class="text-sm text-muted">地址：成都市武侯区国学巷37号</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Living Resources -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🏪 周边生活资源</span></div>
+      <div style="padding:6px 0;">
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-weight:600;">🍽️ 便民餐厅</div>
+          <div class="text-sm text-muted">12家收录 · 平均消费20-40元</div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-weight:600;">🏪 超市/便利店</div>
+          <div class="text-sm text-muted">8家收录 · 步行5-15分钟可达</div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-weight:600;">💊 药店</div>
+          <div class="text-sm text-muted">6家收录 · 含24小时营业</div>
+        </div>
+        <div style="padding:10px 0;">
+          <div style="font-weight:600;">🚌 公共交通</div>
+          <div class="text-sm text-muted">地铁站、公交线路、医院班车</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Policy & Insurance -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">📋 医保政策指南</span></div>
+      <div style="padding:6px 0;">
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-weight:600;">异地医保备案流程</div>
+          <div class="text-sm text-muted">线上备案操作指南 · 国家医保服务平台APP</div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-weight:600;">转诊手续办理指南</div>
+          <div class="text-sm text-muted">各级医院转诊流程与所需材料清单</div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-weight:600;">大病救助政策汇总</div>
+          <div class="text-sm text-muted">各省市大病医疗救助政策与申请条件</div>
+        </div>
+        <div style="padding:10px 0;">
+          <div style="font-weight:600;">慈善基金资源</div>
+          <div class="text-sm text-muted">儿童白血病、先心病等专项救助基金</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COMMUNITY PAGE ===== -->
+<section class="page" id="page-community">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">社区互助</h1>
+      <p class="page-subtitle">病友经验分享、互助交流与温暖传递</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary">+ 发布帖子</button>
+    </div>
+  </div>
+
+  <div class="grid-2-1">
+    <div>
+      <div class="card mb-4">
+        <div class="tabs">
+          <button class="tab active">最新帖子</button>
+          <button class="tab">经验分享</button>
+          <button class="tab">问答求助</button>
+          <button class="tab">温暖故事</button>
+        </div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar">张</div>
+          <div>
+            <div class="post-author">张小宇妈妈</div>
+            <div class="post-time">2小时前 · 北京小家</div>
+          </div>
+        </div>
+        <div class="post-title">北京儿童医院血液科就诊经验分享</div>
+        <div class="post-body">
+          来北京一个月了，分享一些实用的就诊经验：挂号可以提前一周在APP上预约，周一周二人最多，建议周三到周五去。医院对面的小旅馆虽然便宜但环境不好，还是感谢小家提供了这么好的住宿条件。另外，血液科在三楼，电梯特别慢，建议走楼梯……
+        </div>
+        <div class="post-tags">
+          <span class="tag">北京儿童医院</span>
+          <span class="tag">血液科</span>
+          <span class="tag">就诊攻略</span>
+        </div>
+        <div class="text-sm text-muted mt-2">❤️ 24 · 💬 8 · 🔖 收藏</div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#0071e3,#40a9ff);">李</div>
+          <div>
+            <div class="post-author">李芳</div>
+            <div class="post-time">昨天 · 上海小家</div>
+          </div>
+        </div>
+        <div class="post-title">求助：上海肿瘤医院附近有什么好吃的？</div>
+        <div class="post-body">
+          爸爸胃口不好，医院的饭菜吃不太惯。想问问有经验的病友，肿瘤医院周边有没有清淡可口的餐厅推荐？最好是可以外带的，谢谢大家！
+        </div>
+        <div class="post-tags">
+          <span class="tag">上海肿瘤医院</span>
+          <span class="tag">生活求助</span>
+          <span class="tag">饮食</span>
+        </div>
+        <div class="text-sm text-muted mt-2">❤️ 18 · 💬 12 · 🔖 收藏</div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#34c759,#5ddb92);">王</div>
+          <div>
+            <div class="post-author">王丽华</div>
+            <div class="post-time">3天前 · 北京小家</div>
+          </div>
+        </div>
+        <div class="post-title">感谢小家的每一个人</div>
+        <div class="post-body">
+          今天是小明手术后的第15天，恢复得很好，医生说再过一周就可以出院了。这段时间真的非常感谢小家的每一位工作人员和志愿者，还有同住一个屋檐下的病友家庭。你们的支持和鼓励是我们坚持下去的最大动力。让我们一起加油！
+        </div>
+        <div class="post-tags">
+          <span class="tag">温暖故事</span>
+          <span class="tag">感恩</span>
+          <span class="tag">康复</span>
+        </div>
+        <div class="text-sm text-muted mt-2">❤️ 56 · 💬 15 · 🔖 收藏</div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <div class="card mb-4">
+        <div class="card-header"><span class="card-title">🔥 热门话题</span></div>
+        <div style="padding:6px 0;">
+          <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;font-size:14px;">1. 异地医保报销经验汇总</div>
+          <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;font-size:14px;">2. 化疗期间饮食调理心得</div>
+          <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;font-size:14px;">3. 如何与医生有效沟通</div>
+          <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;font-size:14px;">4. 儿童患者心理安抚技巧</div>
+          <div style="padding:8px 0;font-size:14px;">5. 小家生活指南与公约</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">📊 社区数据</span></div>
+        <div style="display:grid;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-sm">注册用户</span><span style="font-weight:600;">1,286</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-sm">今日活跃</span><span style="font-weight:600;">47</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-sm">累计帖子</span><span style="font-weight:600;">3,842</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-sm">互助解答</span><span style="font-weight:600;">1,205</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HEARTWARMING STORIES PAGE ===== -->
+<section class="page" id="page-stories">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">暖心故事</h1>
+      <p class="page-subtitle">每一个与病魔抗争的家庭，都有一段值得被铭记的旅程</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" onclick="openPublishStory()">✏️ 分享你的故事</button>
+    </div>
+  </div>
+
+  <!-- Featured Story Hero -->
+  <div class="story-hero" onclick="openStoryDetail('featured')">
+    <div class="story-hero-bg"></div>
+    <div class="story-hero-overlay"></div>
+    <div class="story-hero-content">
+      <div class="label">🌟 本月精选故事</div>
+      <h2>从绝望到希望：一个白血病患儿家庭的300天</h2>
+      <p>从贵州的小山村到北京的大医院，300个日日夜夜的守候，小葵志愿者团队的一碗热汤、一次陪伴，让这个家庭在最灰暗的日子里看到了光。</p>
+    </div>
+  </div>
+
+  <!-- Story Grid -->
+  <div class="card mb-4">
+    <div class="tabs">
+      <button class="tab active">全部故事</button>
+      <button class="tab">治疗日记</button>
+      <button class="tab">康复之路</button>
+      <button class="tab">志愿者视角</button>
+      <button class="tab">感恩寄语</button>
+    </div>
+  </div>
+
+  <div class="story-grid">
+    <!-- Story Card 1 -->
+    <div class="story-card" onclick="openStoryDetail('s1')">
+      <div class="story-card-img">
+        <div class="gradient" style="background:linear-gradient(135deg,#ff9500,#ff6b35);"></div>
+      </div>
+      <div class="story-card-body">
+        <div class="title">小宇的第一次化疗：妈妈的陪护日记</div>
+        <div class="excerpt">第一天走进化疗室的时候，我腿都是软的。是小家的王姐一直握着我的手，告诉我每个孩子都会害怕，但都会勇敢地走过去...</div>
+      </div>
+      <div class="story-card-footer">
+        <span class="author">张小宇妈妈 · 北京小家</span>
+        <span class="stats">
+          <button class="like-btn" onclick="event.stopPropagation();likeStory(this,'s1')">🤍</button> 128
+        </span>
+      </div>
+    </div>
+
+    <!-- Story Card 2 -->
+    <div class="story-card" onclick="openStoryDetail('s2')">
+      <div class="story-card-img">
+        <div class="gradient" style="background:linear-gradient(135deg,#0071e3,#40a9ff);"></div>
+      </div>
+      <div class="story-card-body">
+        <div class="title">志愿者日记：在小家做义工的第一年</div>
+        <div class="excerpt">一年前我因为学校的社会实践来到小家，没想到这一来就是一年。每个周末陪伴孩子们的时光，成了我大学生活中最珍贵的记忆...</div>
+      </div>
+      <div class="story-card-footer">
+        <span class="author">志愿者小林 · 上海小家</span>
+        <span class="stats">
+          <button class="like-btn" onclick="event.stopPropagation();likeStory(this,'s2')">🤍</button> 96
+        </span>
+      </div>
+    </div>
+
+    <!-- Story Card 3 -->
+    <div class="story-card" onclick="openStoryDetail('s3')">
+      <div class="story-card-img">
+        <div class="gradient" style="background:linear-gradient(135deg,#34c759,#5ddb92);"></div>
+      </div>
+      <div class="story-card-body">
+        <div class="title">康复三周年：我想对所有小家庭说声谢谢</div>
+        <div class="excerpt">三年了，每次复查都是好消息。回想起在北京治疗的那段日子，最难忘的不是打针吃药的痛苦，而是小家里那些温暖的笑脸...</div>
+      </div>
+      <div class="story-card-footer">
+        <span class="author">康复者陈雨桐 · 广州小家</span>
+        <span class="stats">
+          <button class="like-btn" onclick="event.stopPropagation();likeStory(this,'s3')">🤍</button> 215
+        </span>
+      </div>
+    </div>
+
+    <!-- Story Card 4 -->
+    <div class="story-card" onclick="openStoryDetail('s4')">
+      <div class="story-card-img">
+        <div class="gradient" style="background:linear-gradient(135deg,#af52de,#cf7eff);"></div>
+      </div>
+      <div class="story-card-body">
+        <div class="title">一碗汤的距离：小家里的邻里情</div>
+        <div class="excerpt">李阿姨知道我们家孩子化疗后没胃口，每天都会用公共厨房煲一锅汤。我们素不相识，却因为"都是来看病的"这个共同的身份，成了最亲的邻居...</div>
+      </div>
+      <div class="story-card-footer">
+        <span class="author">赵强 · 华西小家</span>
+        <span class="stats">
+          <button class="like-btn" onclick="event.stopPropagation();likeStory(this,'s4')">🤍</button> 87
+        </span>
+      </div>
+    </div>
+
+    <!-- Story Card 5 -->
+    <div class="story-card" onclick="openStoryDetail('s5')">
+      <div class="story-card-img">
+        <div class="gradient" style="background:linear-gradient(135deg,#ff3b30,#ff6b6b);"></div>
+      </div>
+      <div class="story-card-body">
+        <div class="title">六一儿童节：那些被爱包围的小天使</div>
+        <div class="excerpt">今年的六一儿童节，志愿者们为住在小家的孩子们办了一场特别的派对。戴着假发的小女孩在舞台上跳舞，那一刻，没有人觉得她是一个病人...</div>
+      </div>
+      <div class="story-card-footer">
+        <span class="author">活动记录 · 北京小家</span>
+        <span class="stats">
+          <button class="like-btn" onclick="event.stopPropagation();likeStory(this,'s5')">🤍</button> 342
+        </span>
+      </div>
+    </div>
+
+    <!-- Story Card 6 -->
+    <div class="story-card" onclick="openStoryDetail('s6')">
+      <div class="story-card-img">
+        <div class="gradient" style="background:linear-gradient(135deg,#5856d6,#7b79f7);"></div>
+      </div>
+      <div class="story-card-body">
+        <div class="title">爸爸的背：一个父亲365天的陪伴</div>
+        <div class="excerpt">从孩子确诊那天起，他就辞掉了工作。每天早上背着孩子从住处走到医院，365天风雨无阻。他说：只要孩子能好起来，走多少路都值得...</div>
+      </div>
+      <div class="story-card-footer">
+        <span class="author">匿名投稿 · 上海小家</span>
+        <span class="stats">
+          <button class="like-btn" onclick="event.stopPropagation();likeStory(this,'s6')">🤍</button> 176
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story submission teaser -->
+  <div class="card" style="text-align:center;padding:40px;">
+    <div style="font-size:40px;margin-bottom:12px;">✍️</div>
+    <h3 style="font-size:18px;font-weight:600;margin-bottom:6px;">你也有故事想要分享吗？</h3>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:16px;">每一段经历都值得被听见，每一个故事都可能给别人带来力量</p>
+    <button class="btn btn-primary" onclick="openPublishStory()">分享你的暖心故事</button>
+  </div>
+</section>
+
+<!-- ===== VOLUNTEER PAGE ===== -->
+<section class="page" id="page-volunteers">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">志愿者</h1>
+      <p class="page-subtitle">用行动传递温暖，让每一份善意都有落脚之处</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openVolunteerSignup()">+ 申请成为志愿者</button>
+    </div>
+  </div>
+
+  <!-- Volunteer Hero -->
+  <div class="volunteer-hero">
+    <h2>🤝 加入我们，用陪伴温暖一段旅程</h2>
+    <p>每一位志愿者的到来，都是对小葵大家庭的一份珍贵礼物。无论是陪伴孩子玩耍，还是为家属分忧解难，你的每一份付出都意义非凡。</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val">186</div><div class="lbl">活跃志愿者</div></div>
+      <div class="hero-stat"><div class="val">4,280</div><div class="lbl">累计服务小时</div></div>
+      <div class="hero-stat"><div class="val">12</div><div class="lbl">当前招募岗位</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2-1">
+    <!-- Opportunities -->
+    <div>
+      <div class="card mb-4">
+        <div class="card-header">
+          <span class="card-title">📋 志愿服务机会</span>
+        </div>
+
+        <div class="opportunity-card" onclick="openVolunteerSignup()">
+          <div>
+            <span class="urgency urgent">🔥 急招</span>
+            <h4 style="font-size:15px;margin-bottom:4px;">儿童陪伴志愿者</h4>
+            <p style="font-size:13px;color:var(--text2);margin-bottom:8px;">陪伴住院患儿玩耍、阅读、做手工，为他们带去快乐的时光</p>
+            <div style="display:flex;gap:12px;font-size:12px;color:var(--text3);">
+              <span>📍 北京小家</span><span>🕐 周末半天</span><span>👥 急需5人</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="opportunity-card" onclick="openVolunteerSignup()">
+          <div>
+            <span class="urgency urgent">🔥 急招</span>
+            <h4 style="font-size:15px;margin-bottom:4px;">医院导诊协助</h4>
+            <p style="font-size:13px;color:var(--text2);margin-bottom:8px;">协助新到家庭熟悉医院环境，引导挂号、检查等流程</p>
+            <div style="display:flex;gap:12px;font-size:12px;color:var(--text3);">
+              <span>📍 上海小家</span><span>🕐 工作日灵活</span><span>👥 急需3人</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="opportunity-card" onclick="openVolunteerSignup()">
+          <div>
+            <span class="urgency normal">🟢 长期招募</span>
+            <h4 style="font-size:15px;margin-bottom:4px;">爱心餐食制作</h4>
+            <p style="font-size:13px;color:var(--text2);margin-bottom:8px;">在小家公共厨房为家庭准备营养餐食，特殊饮食需求者优先</p>
+            <div style="display:flex;gap:12px;font-size:12px;color:var(--text3);">
+              <span>📍 三地小家</span><span>🕐 每周2-3次</span><span>👥 招募10人</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="opportunity-card" onclick="openVolunteerSignup()">
+          <div>
+            <span class="urgency normal">🟢 长期招募</span>
+            <h4 style="font-size:15px;margin-bottom:4px;">线上心理支持</h4>
+            <p style="font-size:13px;color:var(--text2);margin-bottom:8px;">为异地就医家庭提供线上心理咨询和情绪疏导（需相关专业背景）</p>
+            <div style="display:flex;gap:12px;font-size:12px;color:var(--text3);">
+              <span>📍 线上</span><span>🕐 灵活安排</span><span>👥 招募8人</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shift Calendar -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📅 本周值班安排</span>
+          <span style="font-size:12px;color:var(--text2);">5月25日 - 5月31日</span>
+        </div>
+        <div style="display:grid;gap:4px;">
+          <div class="shift-slot filled">
+            <span>周一 上午 · 儿童陪伴</span>
+            <span style="font-size:12px;color:var(--text2);">王芳 ✓</span>
+          </div>
+          <div class="shift-slot filled">
+            <span>周一 下午 · 导诊协助</span>
+            <span style="font-size:12px;color:var(--text2);">李明 ✓</span>
+          </div>
+          <div class="shift-slot urgent-shift" onclick="openVolunteerSignup()">
+            <span>周二 上午 · 爱心餐食</span>
+            <span style="font-size:12px;color:var(--orange);">缺1人 → 报名</span>
+          </div>
+          <div class="shift-slot filled">
+            <span>周三 全天 · 儿童陪伴</span>
+            <span style="font-size:12px;color:var(--text2);">陈静 ✓</span>
+          </div>
+          <div class="shift-slot open" onclick="openVolunteerSignup()">
+            <span>周四 下午 · 活动协助</span>
+            <span style="font-size:12px;color:var(--green);">开放 → 报名</span>
+          </div>
+          <div class="shift-slot filled">
+            <span>周五 上午 · 心理支持</span>
+            <span style="font-size:12px;color:var(--text2);">张教授 ✓</span>
+          </div>
+          <div class="shift-slot open" onclick="openVolunteerSignup()">
+            <span>周六 全天 · 六一活动支援</span>
+            <span style="font-size:12px;color:var(--green);">3个名额 → 报名</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: Leaderboard & Profiles -->
+    <div>
+      <!-- Top Volunteers -->
+      <div class="card mb-4">
+        <div class="card-header"><span class="card-title">⭐ 本月志愿者之星</span></div>
+        <div class="volunteer-profile">
+          <div class="volunteer-avatar" style="background:linear-gradient(135deg,#ff9500,#ff6b35);">王</div>
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:14px;">王芳</div>
+            <div style="font-size:12px;color:var(--text2);">儿童陪伴 · 服务 86 小时</div>
+            <div class="volunteer-badge-row">
+              <span class="vol-badge gold">金葵花</span>
+              <span class="vol-badge silver">500h+</span>
+            </div>
+          </div>
+          <div style="font-size:20px;font-weight:700;color:var(--orange);">#1</div>
+        </div>
+        <div class="volunteer-profile">
+          <div class="volunteer-avatar" style="background:linear-gradient(135deg,#0071e3,#40a9ff);">李</div>
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:14px;">李明</div>
+            <div style="font-size:12px;color:var(--text2);">导诊协助 · 服务 62 小时</div>
+            <div class="volunteer-badge-row">
+              <span class="vol-badge gold">金葵花</span>
+            </div>
+          </div>
+          <div style="font-size:20px;font-weight:700;color:var(--blue);">#2</div>
+        </div>
+        <div class="volunteer-profile">
+          <div class="volunteer-avatar" style="background:linear-gradient(135deg,#34c759,#5ddb92);">陈</div>
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:14px;">陈静</div>
+            <div style="font-size:12px;color:var(--text2);">儿童陪伴 · 服务 48 小时</div>
+            <div class="volunteer-badge-row">
+              <span class="vol-badge silver">银葵花</span>
+            </div>
+          </div>
+          <div style="font-size:20px;font-weight:700;color:var(--green);">#3</div>
+        </div>
+      </div>
+
+      <!-- Achievement Badges -->
+      <div class="card mb-4">
+        <div class="card-header"><span class="card-title">🏅 志愿勋章体系</span></div>
+        <div style="display:grid;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;padding:8px;background:#fff4e5;border-radius:var(--radius-sm);">
+            <span style="font-size:28px;">🌻</span>
+            <div>
+              <div style="font-weight:600;font-size:13px;">金葵花勋章</div>
+              <div style="font-size:11px;color:var(--text2);">累计服务 100+ 小时</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:8px;background:#f0f0f5;border-radius:var(--radius-sm);">
+            <span style="font-size:28px;">🌿</span>
+            <div>
+              <div style="font-weight:600;font-size:13px;">银葵花勋章</div>
+              <div style="font-size:11px;color:var(--text2);">累计服务 50+ 小时</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:8px;background:#fef0e5;border-radius:var(--radius-sm);">
+            <span style="font-size:28px;">🌱</span>
+            <div>
+              <div style="font-weight:600;font-size:13px;">铜葵花勋章</div>
+              <div style="font-size:11px;color:var(--text2);">累计服务 10+ 小时</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">📊 志愿者说</span></div>
+        <div style="padding:10px 0;">
+          <div style="font-size:14px;line-height:1.7;padding:12px;background:#f5f5f7;border-radius:var(--radius-sm);margin-bottom:8px;position:relative;">
+            <div style="font-size:24px;color:var(--blue);opacity:0.3;position:absolute;top:4px;left:8px;">"</div>
+            <div style="position:relative;z-index:1;">每次看到孩子们的笑容，就觉得所有的付出都值得了。不是我们在帮助他们，是他们在治愈我们。</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:6px;">—— 王芳，服务3年</div>
+          </div>
+          <div style="font-size:14px;line-height:1.7;padding:12px;background:#f5f5f7;border-radius:var(--radius-sm);position:relative;">
+            <div style="font-size:24px;color:var(--green);opacity:0.3;position:absolute;top:4px;left:8px;">"</div>
+            <div style="position:relative;z-index:1;">陪伴一个家庭走过最难的时刻，你会发现自己也变强大了。这份经历是我人生中最宝贵的财富。</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:6px;">—— 李明，服务2年</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ========== MODALS ========== -->
+
+<!-- New Application Modal -->
+<div class="modal-overlay" id="modal-application" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📝 新建入住申请</h3>
+      <button class="btn btn-icon btn-outline" onclick="closeModal('modal-application')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 申请人姓名</label>
+          <input class="form-input" placeholder="请输入申请人姓名">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 联系电话</label>
+          <input class="form-input" placeholder="请输入联系电话">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 患者姓名</label>
+          <input class="form-input" placeholder="请输入患者姓名">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 与患者关系</label>
+          <select class="form-select">
+            <option>请选择</option><option>父母</option><option>子女</option><option>配偶</option><option>兄弟姐妹</option><option>其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 目标医院</label>
+          <select class="form-select">
+            <option>请选择医院</option><option>北京儿童医院</option><option>上海肿瘤医院</option><option>北京协和医院</option><option>华西医院</option><option>中山大学肿瘤医院</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 科室</label>
+          <input class="form-input" placeholder="请输入就诊科室">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 诊断/病情简述</label>
+          <input class="form-input" placeholder="请简要描述诊断情况">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 预计到达日期</label>
+          <input class="form-input" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 预计居住天数</label>
+          <input class="form-input" type="number" placeholder="预计天数" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 随行人数</label>
+          <select class="form-select">
+            <option>请选择</option><option>1人</option><option>2人</option><option>3人</option><option>4人</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid col-1 mt-4">
+        <div class="form-group">
+          <label class="form-label">特殊需求说明</label>
+          <textarea class="form-textarea" placeholder="如有特殊需求（如无障碍设施、饮食禁忌等），请在此说明"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-application')">取消</button>
+      <button class="btn btn-primary" onclick="submitApplication()">提交申请</button>
+    </div>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal-overlay" id="modal-review" style="display:none;">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h3 id="modal-review-title">🔍 审核申请 — APP-2026-0042</h3>
+      <button class="btn btn-icon btn-outline" onclick="closeModal('modal-review')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-review-body">
+      <!-- 3-Level Approval Progress -->
+      <div class="approval-steps" id="approval-steps">
+        <div class="approval-step current" data-alevel="1">
+          <div class="approval-dot">1</div>
+          <div class="approval-info">
+            <div class="level-name">初审</div>
+            <div class="level-role">小家管理员</div>
+          </div>
+        </div>
+        <div class="approval-connector"></div>
+        <div class="approval-step" data-alevel="2">
+          <div class="approval-dot">2</div>
+          <div class="approval-info">
+            <div class="level-name">复核</div>
+            <div class="level-role">区域负责人</div>
+          </div>
+        </div>
+        <div class="approval-connector"></div>
+        <div class="approval-step" data-alevel="3">
+          <div class="approval-dot">3</div>
+          <div class="approval-info">
+            <div class="level-name">终审</div>
+            <div class="level-role">机构负责人</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applicant Info -->
+      <div style="background:#f5f5f7;border-radius:var(--radius);padding:16px;margin-bottom:16px;" id="review-applicant-info">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- Approval History -->
+      <div id="review-history" style="margin-bottom:14px;">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- Review Actions -->
+      <div class="form-grid col-1" id="review-actions">
+        <div class="form-group">
+          <label class="form-label" id="review-comment-label">审核意见（初审）</label>
+          <textarea class="form-textarea" id="review-comment" placeholder="请输入审核意见..." style="min-height:80px;"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" id="review-footer">
+      <button class="btn btn-secondary" style="color:var(--red);border-color:var(--red);" onclick="rejectApplication()">✕ 拒绝</button>
+      <button class="btn btn-primary" id="review-approve-btn" onclick="approveApplication()">✓ 通过初审</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOP Detail Modal -->
+<div class="modal-overlay" id="modal-sop" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📖 SOP 详情</h3>
+      <button class="btn btn-icon btn-outline" onclick="closeModal('modal-sop')">✕</button>
+    </div>
+    <div class="modal-body" id="sop-detail-content">
+      <!-- filled by JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-sop')">关闭</button>
+      <button class="btn btn-outline">📥 下载 PDF</button>
+      <button class="btn btn-primary">✏️ 编辑</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Check-in Modal -->
+<div class="modal-overlay" id="modal-checkin" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🏠 办理入住</h3>
+      <button class="btn btn-icon btn-outline" onclick="closeModal('modal-checkin')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">关联申请</label>
+          <select class="form-select">
+            <option>APP-2026-0040 王丽华 — 北京协和医院</option>
+            <option>APP-2026-0042 张明 — 北京儿童医院</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">分配房间</label>
+          <select class="form-select">
+            <option>103 — 双人间 独立卫浴</option>
+            <option>104 — 双人间 公共卫浴</option>
+            <option>201 — 三人间 独立卫浴</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">入住日期</label>
+          <input class="form-input" type="date" value="2026-05-25">
+        </div>
+        <div class="form-group">
+          <label class="form-label">预计退房日期</label>
+          <input class="form-input" type="date" value="2026-06-25">
+        </div>
+      </div>
+      <div class="form-grid col-1 mt-4">
+        <div class="form-group">
+          <label class="form-label">入住备注</label>
+          <textarea class="form-textarea" placeholder="备注信息..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-checkin')">取消</button>
+      <button class="btn btn-primary" onclick="confirmCheckin()">确认入住</button>
+    </div>
+  </div>
+</div>
+
+<!-- Story Detail Modal -->
+<div class="modal-overlay" id="modal-story" style="display:none;">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h3 id="modal-story-title">暖心故事</h3>
+      <button class="btn btn-icon btn-outline" onclick="closeModal('modal-story')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-story-body">
+      <!-- filled by JS -->
+    </div>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <div class="interact-bar" style="padding:0;margin:0;border:none;">
+        <button class="interact-btn" id="story-like-btn" onclick="toggleStoryLike()">🤍 暖心</button>
+        <button class="interact-btn" id="story-save-btn" onclick="toggleStorySave()">🔖 收藏</button>
+        <button class="interact-btn" onclick="shareStory()">↗ 分享</button>
+      </div>
+      <button class="btn btn-secondary" onclick="closeModal('modal-story')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Publish Story Modal -->
+<div class="modal-overlay" id="modal-publish-story" style="display:none;">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h3>✏️ 分享你的暖心故事</h3>
+      <button class="btn btn-icon btn-outline" onclick="closeModal('modal-publish-story')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid col-1">
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 故事标题</label>
+          <input class="form-input" placeholder="给你的故事起一个温暖的标题">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 故事分类</label>
+          <select class="form-select">
+            <option>治疗日记</option><option>康复之路</option><option>志愿者视角</option><option>感恩寄语</option><option>其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 你的故事</label>
+          <textarea class="form-textarea" placeholder="写下你的经历和感受..." style="min-height:160px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">所在小家</label>
+          <select class="form-select">
+            <option>请选择</option><option>北京小家</option><option>上海小家</option><option>广州小家</option><option>华西小家</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-publish-story')">取消</button>
+      <button class="btn btn-primary" onclick="submitStory()">发布故事</button>
+    </div>
+  </div>
+</div>
+
+<!-- Volunteer Signup Modal -->
+<div class="modal-overlay" id="modal-volunteer" style="display:none;">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3>🤝 申请成为志愿者</h3>
+      <button class="btn btn-icon btn-outline" onclick="closeModal('modal-volunteer')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 姓名</label>
+          <input class="form-input" placeholder="请输入姓名">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 联系电话</label>
+          <input class="form-input" placeholder="请输入联系电话">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 意向岗位</label>
+          <select class="form-select">
+            <option>儿童陪伴志愿者</option><option>医院导诊协助</option><option>爱心餐食制作</option><option>线上心理支持</option><option>活动组织协助</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="req">*</span> 可服务时段</label>
+          <select class="form-select">
+            <option>周末半天</option><option>工作日灵活</option><option>每周固定2-3次</option><option>灵活安排</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">意向小家</label>
+          <select class="form-select">
+            <option>北京小家</option><option>上海小家</option><option>广州小家</option><option>不限</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">相关经验/技能</label>
+          <input class="form-input" placeholder="如：心理咨询师、教师、厨师等">
+        </div>
+      </div>
+      <div class="form-grid col-1 mt-4">
+        <div class="form-group">
+          <label class="form-label">申请理由</label>
+          <textarea class="form-textarea" placeholder="告诉我们你为什么想加入小葵志愿者大家庭..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-volunteer')">取消</button>
+      <button class="btn btn-primary" onclick="submitVolunteer()">提交申请</button>
+    </div>
+  </div>
+</div>
+
+<!-- Room Detail Modal -->
+<div class="modal-overlay" id="modal-room" style="display:none;">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-header">
+      <h3 id="modal-room-title">🏠 房间详情</h3>
+      <button class="btn btn-icon btn-outline" onclick="closeModal('modal-room')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-room-body">
+      <!-- filled by JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-room')">关闭</button>
+      <button class="btn btn-outline" id="room-action-btn">操作</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:12px 24px;border-radius:20px;font-size:14px;font-weight:500;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;box-shadow:var(--shadow-lg);"></div>
+
+<script>
+// ===== NAVIGATION =====
+function navigateTo(pageName) {
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  const navItem = document.querySelector(`[data-page="${pageName}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  // Update pages
+  document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+  const page = document.getElementById(`page-${pageName}`);
+  if (page) page.classList.add('active');
+
+  // Re-render management pages with current city data
+  if (pageName === 'applications') renderApplicationsPage();
+  else if (pageName === 'reviews') renderReviewsPage();
+  else if (pageName === 'checkin') renderCheckinPage();
+  else if (pageName === 'homes') renderHomesPage();
+  else if (pageName === 'operations') renderOperationsPage();
+  else if (pageName === 'dashboard') switchCity(currentCity); // refresh dashboard
+  // Close mobile menu after navigation
+  closeMobileMenu();
+}
+
+// Mobile menu
+function toggleMobileMenu() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('mobile-overlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('show');
+}
+function closeMobileMenu() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('mobile-overlay');
+  sidebar.classList.remove('open');
+  overlay.classList.remove('show');
+}
+
+// Nav click handlers
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.preventDefault();
+    navigateTo(item.dataset.page);
+  });
+});
+
+// ===== MODAL HELPERS =====
+function openModal(id) {
+  document.getElementById(id).style.display = 'flex';
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+// ===== TOAST =====
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+}
+
+// ===== APPLICATION FLOW =====
+function openNewApplication() {
+  openModal('modal-application');
+}
+
+function submitApplication() {
+  closeModal('modal-application');
+  showToast('✅ 申请已成功提交，等待审核');
+}
+
+function viewApplication(id) {
+  showToast(`查看申请详情：${id}`);
+}
+
+// ===== REVIEW FLOW (3-Level Approval) =====
+let currentReviewId = null;
+let currentReviewData = null;
+
+const levelNames = ['', '初审', '复核', '终审'];
+const levelRoles = ['', '小家管理员', '区域负责人', '机构负责人'];
+
+function findReviewById(id) {
+  for (const city of Object.keys(cityMgmtData)) {
+    const found = cityMgmtData[city].reviews.find(r => r.id === id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function openReviewModal(id) {
+  currentReviewId = id;
+  currentReviewData = findReviewById(id);
+  if (!currentReviewData) { showToast('未找到该申请'); return; }
+  const r = currentReviewData;
+
+  document.getElementById('modal-review-title').textContent = `🔍 审核申请 — ${id}`;
+
+  // Applicant info
+  document.getElementById('review-applicant-info').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;">
+      <div><span class="text-muted">申请人：</span>${r.applicant}</div>
+      <div><span class="text-muted">患者：</span>${r.patient}</div>
+      <div><span class="text-muted">目标医院：</span>${r.hospital}</div>
+      <div><span class="text-muted">科室：</span>${r.dept}</div>
+      <div><span class="text-muted">诊断：</span>${r.diagnosis}</div>
+      <div><span class="text-muted">预计到达：</span>${r.arrive}</div>
+      <div><span class="text-muted">预计天数：</span>${r.days}</div>
+      <div><span class="text-muted">随行人数：</span>${r.people}</div>
+    </div>
+  `;
+
+  // Update approval progress steps
+  updateApprovalProgress(r);
+
+  // Update approval history
+  const historyDiv = document.getElementById('review-history');
+  if (r.history && r.history.length > 0) {
+    historyDiv.innerHTML = `<div style="font-weight:600;font-size:13px;margin-bottom:8px;">📜 审批记录</div>` +
+      r.history.map(h => `
+        <div class="approval-history-item">
+          <div class="action-icon" style="background:${h.action === 'approved' ? '#e8f8ed' : '#ffeded'};color:${h.action === 'approved' ? 'var(--green)' : 'var(--red)'};">
+            ${h.action === 'approved' ? '✓' : '✕'}
+          </div>
+          <div style="flex:1;">
+            <div><span style="font-weight:600;">${h.reviewer}</span> <span class="text-sm text-muted">(${h.role})</span> — <span style="color:${h.action === 'approved' ? 'var(--green)' : 'var(--red)'};font-weight:500;">${h.action === 'approved' ? '通过' : '拒绝'}</span></div>
+            <div class="text-sm text-muted">${h.comment}</div>
+            <div style="font-size:11px;color:var(--text3);">${h.time}</div>
+          </div>
+        </div>
+      `).join('');
+  } else {
+    historyDiv.innerHTML = '<div style="text-align:center;padding:12px;color:var(--text3);font-size:13px;">暂无审批记录</div>';
+  }
+
+  // Update comment label and approve button
+  const level = r.level;
+  document.getElementById('review-comment-label').textContent = `审核意见（${levelNames[level]}）`;
+  document.getElementById('review-approve-btn').textContent = `✓ 通过${levelNames[level]}`;
+  document.getElementById('review-comment').value = '';
+
+  // Show/hide reject button for level 1 only (higher levels can only return to lower level)
+  const rejectBtn = document.querySelector('#review-footer .btn-secondary');
+  rejectBtn.textContent = level === 1 ? '✕ 拒绝' : '↩ 退回';
+  rejectBtn.onclick = level === 1 ? rejectApplication : returnToPreviousLevel;
+
+  openModal('modal-review');
+}
+
+function updateApprovalProgress(r) {
+  const steps = document.querySelectorAll('#approval-steps .approval-step');
+  const connectors = document.querySelectorAll('#approval-steps .approval-connector');
+  steps.forEach((step, i) => {
+    const stepLevel = i + 1;
+    step.classList.remove('current', 'done', 'rejected');
+    if (stepLevel < r.level) step.classList.add('done');
+    else if (stepLevel === r.level) step.classList.add('current');
+  });
+  connectors.forEach((conn, i) => {
+    conn.classList.toggle('done', i + 1 < r.level);
+  });
+}
+
+function approveApplication() {
+  if (!currentReviewData) return;
+  const r = currentReviewData;
+  const level = r.level;
+  const comment = document.getElementById('review-comment').value || '同意通过';
+
+  // Record this approval
+  r.history.push({
+    level: level,
+    action: 'approved',
+    reviewer: getCurrentReviewer(level),
+    role: levelRoles[level],
+    time: new Date().toLocaleString('zh-CN', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),
+    comment: comment
+  });
+
+  if (level >= 3) {
+    // Final approval
+    closeModal('modal-review');
+    r.level = 4; // fully approved
+    updateApplicationStatus(r.id, 'approved');
+    showToast('✅ 终审已通过！申请已进入入住待办');
+    setTimeout(() => renderReviewsPage(), 200);
+    // Celebration
+    const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+    explode(cx, cy);
+    setTimeout(() => explode(cx-70, cy-20), 150);
+    setTimeout(() => explode(cx+70, cy+20), 300);
+  } else {
+    // Advance to next level
+    r.level = level + 1;
+    updateApplicationStatus(r.id, 'reviewing');
+    showToast(`✅ ${levelNames[level]}已通过，已提交${levelNames[level+1]}`);
+    setTimeout(() => renderReviewsPage(), 200);
+    openReviewModal(r.id); // refresh the modal
+  }
+}
+
+function rejectApplication() {
+  if (!currentReviewData) return;
+  const r = currentReviewData;
+  const comment = document.getElementById('review-comment').value || '不符合条件';
+
+  r.history.push({
+    level: r.level,
+    action: 'rejected',
+    reviewer: getCurrentReviewer(r.level),
+    role: levelRoles[r.level],
+    time: new Date().toLocaleString('zh-CN', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),
+    comment: comment
+  });
+  r.level = -1; // rejected
+  updateApplicationStatus(r.id, 'rejected');
+  closeModal('modal-review');
+  showToast('❌ 申请已被拒绝');
+  setTimeout(() => renderReviewsPage(), 200);
+}
+
+function returnToPreviousLevel() {
+  if (!currentReviewData || currentReviewData.level <= 1) return;
+  const r = currentReviewData;
+  const comment = document.getElementById('review-comment').value || '需补充材料，退回重新审核';
+
+  r.history.push({
+    level: r.level,
+    action: 'returned',
+    reviewer: getCurrentReviewer(r.level),
+    role: levelRoles[r.level],
+    time: new Date().toLocaleString('zh-CN', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),
+    comment: comment
+  });
+  r.level = Math.max(1, r.level - 1);
+  updateApplicationStatus(r.id, 'reviewing');
+  closeModal('modal-review');
+  showToast('↩ 已退回至上一级审批');
+  setTimeout(() => renderReviewsPage(), 200);
+}
+
+function getCurrentReviewer(level) {
+  const names = {1: ['王姐','陈姐','张姐','黄姐','陈姐'], 2: ['刘主任','李主任','赵主任','周主任','孙主任'], 3: ['张院长','陈院长','林院长','吴院长','胡院长']};
+  const nameList = names[level] || ['管理员'];
+  // Use a deterministic name based on current city
+  const cityIdx = Object.keys(cityMgmtData).indexOf(currentCity);
+  return nameList[cityIdx] || nameList[0];
+}
+
+function updateApplicationStatus(appId, newStatus) {
+  // Update status in cityMgmtData for this city
+  const cityApps = cityMgmtData[currentCity].applications;
+  const app = cityApps.find(a => a.id === appId);
+  if (app) app.status = newStatus;
+  // Also update other cities if present
+  for (const city of Object.keys(cityMgmtData)) {
+    if (city === currentCity) continue;
+    const otherApp = cityMgmtData[city].applications.find(a => a.id === appId);
+    if (otherApp) otherApp.status = newStatus;
+  }
+}
+
+// ===== CHECK-IN FLOW =====
+function openNewCheckin() {
+  openModal('modal-checkin');
+}
+
+function confirmCheckin() {
+  closeModal('modal-checkin');
+  showToast('✅ 入住办理成功！欢迎新家庭加入小家');
+}
+
+// ===== TABS =====
+document.querySelectorAll('.tabs').forEach(tabGroup => {
+  tabGroup.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabGroup.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+});
+
+// ===== SOP DETAIL =====
+function openSopDetail(id) {
+  const sopData = {
+    'sop-1': {
+      title: '入住申请标准流程',
+      cat: '申请流程',
+      ver: 'v2.3',
+      date: '2026-05-20',
+      content: `
+        <h4 style="margin-bottom:12px;">📋 流程概述</h4>
+        <p style="line-height:1.8;margin-bottom:16px;">本SOP规范了从接收申请到审核通过的全流程操作，确保每个申请都能得到及时、公平、高效的处理。</p>
+        <h4 style="margin-bottom:8px;">1. 申请接收</h4>
+        <p style="line-height:1.8;margin-bottom:12px;">• 通过线上平台、电话、医院社工转介等渠道接收申请<br>• 24小时内完成初步响应<br>• 确认申请信息完整性</p>
+        <h4 style="margin-bottom:8px;">2. 资质审核</h4>
+        <p style="line-height:1.8;margin-bottom:12px;">• 核实患者诊断证明<br>• 确认异地就医必要性<br>• 评估家庭经济状况<br>• 审核随行人员信息</p>
+        <h4 style="margin-bottom:8px;">3. 资源匹配</h4>
+        <p style="line-height:1.8;margin-bottom:12px;">• 根据家庭人数匹配合适房间<br>• 评估特殊需求（无障碍、饮食等）<br>• 确认入住时间窗口</p>
+        <h4 style="margin-bottom:8px;">4. 结果通知</h4>
+        <p style="line-height:1.8;">• 3个工作日内完成审核<br>• 电话+短信双渠道通知<br>• 发送入住指南与准备清单</p>
+      `
+    },
+    'sop-2': {
+      title: '新家庭入住接待 SOP',
+      cat: '入住管理',
+      ver: 'v1.5',
+      date: '2026-05-18',
+      content: `
+        <h4 style="margin-bottom:12px;">🏠 接待流程</h4>
+        <p style="line-height:1.8;margin-bottom:16px;">确保每个新入住家庭都能感受到温暖的欢迎和周到的服务。</p>
+        <h4 style="margin-bottom:8px;">1. 到达前准备</h4>
+        <p style="line-height:1.8;margin-bottom:12px;">• 提前1天确认到达时间<br>• 准备欢迎礼包（洗漱用品、拖鞋、地图等）<br>• 检查房间卫生与设施</p>
+        <h4 style="margin-bottom:8px;">2. 到达接待</h4>
+        <p style="line-height:1.8;margin-bottom:12px;">• 门口迎接并引导至房间<br>• 介绍小家环境与设施<br>• 发放生活指南手册</p>
+        <h4 style="margin-bottom:8px;">3. 入住登记</h4>
+        <p style="line-height:1.8;">• 签署入住协议<br>• 录入人脸/指纹门禁<br>• 加入小家微信群<br>• 介绍同住家庭</p>
+      `
+    }
+  };
+
+  const data = sopData[id] || {
+    title: 'SOP 文档',
+    cat: '通用',
+    ver: 'v1.0',
+    date: '2026-05-01',
+    content: '<p>SOP 文档内容加载中...</p>'
+  };
+
+  document.getElementById('sop-detail-content').innerHTML = `
+    <div style="margin-bottom:12px;">
+      <span class="badge badge-reviewing">${data.cat}</span>
+      <span class="text-sm text-muted" style="margin-left:8px;">${data.ver} · ${data.date}</span>
+    </div>
+    <h2 style="font-size:20px;margin-bottom:16px;">${data.title}</h2>
+    ${data.content}
+  `;
+  openModal('modal-sop');
+}
+
+// ===== NEW TASK =====
+function openNewTask() {
+  showToast('📋 打开新建任务面板');
+}
+
+// ===== NEW ACTIVITY =====
+function openNewActivity() {
+  showToast('🎯 打开新建活动面板');
+}
+
+/* ================================================================
+   CITY SWITCHER
+   ================================================================ */
+const cityData = {
+  beijing: {
+    name: '北京', subtitle: '北京小家 · 朝阳区 · 距北京儿童医院10分钟',
+    stats: [
+      { icon:'📝', bg:'#e8f2fd', val:'128', label:'总申请数', change:'↑ 12% 较上月' },
+      { icon:'🏠', bg:'#e8f8ed', val:'36', label:'当前入住家庭', change:'↑ 3 较上周' },
+      { icon:'⏳', bg:'#fff4e5', val:'5', label:'待审核申请', change:'需处理', changeColor:'var(--orange)' },
+      { icon:'🎯', bg:'#f5e8ff', val:'12', label:'本月活动场次', change:'↑ 4 场待举办' },
+    ],
+    apps: [
+      ['张明','张小宇','北京儿童医院','待审核','05-24'],
+      ['王丽华','陈小明','北京协和医院','审核中','05-23'],
+      ['刘洋','刘思源','北大第一医院','已通过','05-22'],
+      ['赵强','赵文博','北京儿童医院','已入住','05-20'],
+    ],
+    activities: [
+      { day:'28', month:'5月', title:'儿童心理支持小组', meta:'🕐 14:00-16:00 · 📍 活动室A · 👥 12人报名' },
+      { day:'30', month:'5月', title:'家属护理知识讲座', meta:'🕐 10:00-11:30 · 📍 多功能厅 · 👥 25人报名' },
+      { day:'01', month:'6月', title:'六一儿童节特别活动', meta:'🕐 14:00-17:00 · 📍 户外花园 · 👥 30人报名' },
+    ],
+    rooms: [
+      { cls:'occupied', num:'101', status:'已入住', sc:'var(--orange)', people:'张明一家 · 3人', pct:'60%', pbg:'var(--orange)', days:'已住18天 / 预计30天' },
+      { cls:'occupied', num:'102', status:'已入住', sc:'var(--orange)', people:'李芳一家 · 2人', pct:'30%', pbg:'var(--orange)', days:'已住6天 / 预计20天' },
+      { cls:'available', num:'103', status:'空闲', sc:'var(--green)', people:'可容纳 3人', pct:'', pbg:'', days:'' },
+      { cls:'available', num:'104', status:'空闲', sc:'var(--green)', people:'可容纳 2人', pct:'', pbg:'', days:'' },
+    ],
+  },
+  shanghai: {
+    name: '上海', subtitle: '上海小家 · 徐汇区 · 距上海肿瘤医院8分钟',
+    stats: [
+      { icon:'📝', bg:'#e8f2fd', val:'96', label:'总申请数', change:'↑ 8% 较上月' },
+      { icon:'🏠', bg:'#e8f8ed', val:'28', label:'当前入住家庭', change:'↑ 2 较上周' },
+      { icon:'⏳', bg:'#fff4e5', val:'7', label:'待审核申请', change:'需处理', changeColor:'var(--orange)' },
+      { icon:'🎯', bg:'#f5e8ff', val:'8', label:'本月活动场次', change:'↑ 2 场待举办' },
+    ],
+    apps: [
+      ['李芳','李国栋','上海肿瘤医院','审核中','05-23'],
+      ['陈刚','陈雨桐','中山医院','待审核','05-22'],
+      ['周建','周小萌','上海儿童医学中心','已通过','05-21'],
+      ['吴敏','吴思远','瑞金医院','已入住','05-19'],
+    ],
+    activities: [
+      { day:'29', month:'5月', title:'肿瘤患者营养讲座', meta:'🕐 14:00-15:30 · 📍 多功能厅 · 👥 20人报名' },
+      { day:'31', month:'5月', title:'家属心理疏导小组', meta:'🕐 10:00-11:30 · 📍 活动室B · 👥 15人报名' },
+      { day:'03', month:'6月', title:'端午节包粽子活动', meta:'🕐 15:00-17:00 · 📍 公共厨房 · 👥 22人报名' },
+    ],
+    rooms: [
+      { cls:'occupied', num:'101', status:'已入住', sc:'var(--orange)', people:'李芳一家 · 2人', pct:'30%', pbg:'var(--orange)', days:'已住6天 / 预计20天' },
+      { cls:'occupied', num:'102', status:'已入住', sc:'var(--orange)', people:'吴敏一家 · 3人', pct:'15%', pbg:'var(--orange)', days:'已住3天 / 预计20天' },
+      { cls:'available', num:'103', status:'空闲', sc:'var(--green)', people:'可容纳 2人', pct:'', pbg:'', days:'' },
+      { cls:'available', num:'104', status:'空闲', sc:'var(--green)', people:'可容纳 3人', pct:'', pbg:'', days:'' },
+    ],
+  },
+  guangzhou: {
+    name: '广州', subtitle: '广州小家 · 越秀区 · 距中山大学肿瘤医院12分钟',
+    stats: [
+      { icon:'📝', bg:'#e8f2fd', val:'72', label:'总申请数', change:'↑ 15% 较上月' },
+      { icon:'🏠', bg:'#e8f8ed', val:'22', label:'当前入住家庭', change:'↑ 5 较上周' },
+      { icon:'⏳', bg:'#fff4e5', val:'3', label:'待审核申请', change:'需处理', changeColor:'var(--orange)' },
+      { icon:'🎯', bg:'#f5e8ff', val:'6', label:'本月活动场次', change:'↑ 1 场待举办' },
+    ],
+    apps: [
+      ['黄伟','黄小蝶','中山大学肿瘤医院','待审核','05-24'],
+      ['林淑芬','林建华','南方医院','审核中','05-22'],
+      ['马超','马天宇','广东省人民医院','已通过','05-20'],
+      ['何丽','何明明','广州儿童医院','已入住','05-18'],
+    ],
+    activities: [
+      { day:'27', month:'5月', title:'儿童绘画疗愈课', meta:'🕐 15:00-16:30 · 📍 活动室A · 👥 10人报名' },
+      { day:'30', month:'5月', title:'家长互助分享会', meta:'🕐 14:00-16:00 · 📍 多功能厅 · 👥 18人报名' },
+      { day:'05', month:'6月', title:'端午节龙舟观赏', meta:'🕐 09:00-11:00 · 📍 珠江边 · 👥 25人报名' },
+    ],
+    rooms: [
+      { cls:'occupied', num:'101', status:'已入住', sc:'var(--orange)', people:'何丽一家 · 2人', pct:'40%', pbg:'var(--orange)', days:'已住7天 / 预计18天' },
+      { cls:'available', num:'102', status:'空闲', sc:'var(--green)', people:'可容纳 2人', pct:'', pbg:'', days:'' },
+      { cls:'occupied', num:'103', status:'已入住', sc:'var(--orange)', people:'马超一家 · 3人', pct:'10%', pbg:'var(--orange)', days:'已住2天 / 预计20天' },
+      { cls:'available', num:'104', status:'空闲', sc:'var(--green)', people:'可容纳 3人', pct:'', pbg:'', days:'' },
+    ],
+  },
+  chengdu: {
+    name: '成都', subtitle: '成都小家 · 武侯区 · 距华西医院步行5分钟',
+    stats: [
+      { icon:'📝', bg:'#e8f2fd', val:'84', label:'总申请数', change:'↑ 10% 较上月' },
+      { icon:'🏠', bg:'#e8f8ed', val:'18', label:'当前入住家庭', change:'持平' },
+      { icon:'⏳', bg:'#fff4e5', val:'4', label:'待审核申请', change:'需处理', changeColor:'var(--orange)' },
+      { icon:'🎯', bg:'#f5e8ff', val:'5', label:'本月活动场次', change:'↑ 3 场待举办' },
+    ],
+    apps: [
+      ['赵强','赵文博','华西医院','已入住','05-20'],
+      ['孙伟','孙雨晴','四川省人民医院','待审核','05-19'],
+      ['周华','周明明','华西第二医院','审核中','05-18'],
+      ['吴刚','吴小天','成都儿童医院','已通过','05-17'],
+    ],
+    activities: [
+      { day:'28', month:'5月', title:'心脏术后康复讲座', meta:'🕐 10:00-11:30 · 📍 多功能厅 · 👥 16人报名' },
+      { day:'01', month:'6月', title:'六一户外野餐', meta:'🕐 11:00-14:00 · 📍 人民公园 · 👥 20人报名' },
+      { day:'04', month:'6月', title:'端午节手工香囊', meta:'🕐 14:00-16:00 · 📍 活动室A · 👥 15人报名' },
+    ],
+    rooms: [
+      { cls:'occupied', num:'101', status:'已入住', sc:'var(--orange)', people:'赵强一家 · 3人', pct:'8%', pbg:'var(--orange)', days:'已住5天 / 预计60天' },
+      { cls:'available', num:'102', status:'空闲', sc:'var(--green)', people:'可容纳 2人', pct:'', pbg:'', days:'' },
+      { cls:'available', num:'103', status:'空闲', sc:'var(--green)', people:'可容纳 3人', pct:'', pbg:'', days:'' },
+      { cls:'maintenance', num:'201', status:'维护中', sc:'var(--text3)', people:'空调维修 · 预计05-28', pct:'', pbg:'', days:'' },
+    ],
+  },
+  wuhan: {
+    name: '武汉', subtitle: '武汉小家 · 江汉区 · 距同济医院8分钟',
+    stats: [
+      { icon:'📝', bg:'#e8f2fd', val:'56', label:'总申请数', change:'↑ 20% 较上月' },
+      { icon:'🏠', bg:'#e8f8ed', val:'15', label:'当前入住家庭', change:'↑ 4 较上周' },
+      { icon:'⏳', bg:'#fff4e5', val:'2', label:'待审核申请', change:'需处理', changeColor:'var(--orange)' },
+      { icon:'🎯', bg:'#f5e8ff', val:'4', label:'本月活动场次', change:'↑ 2 场待举办' },
+    ],
+    apps: [
+      ['郑明','郑小川','武汉同济医院','待审核','05-24'],
+      ['杨芳','杨建华','武汉协和医院','审核中','05-21'],
+      ['彭涛','彭乐乐','湖北省人民医院','已通过','05-19'],
+      ['胡静','胡天宇','武汉儿童医院','已入住','05-16'],
+    ],
+    activities: [
+      { day:'29', month:'5月', title:'新家庭欢迎会', meta:'🕐 14:00-16:00 · 📍 活动室A · 👥 8人报名' },
+      { day:'01', month:'6月', title:'六一儿童节派对', meta:'🕐 14:00-17:00 · 📍 户外花园 · 👥 18人报名' },
+      { day:'06', month:'6月', title:'端午包粽子活动', meta:'🕐 15:00-17:00 · 📍 公共厨房 · 👥 12人报名' },
+    ],
+    rooms: [
+      { cls:'occupied', num:'101', status:'已入住', sc:'var(--orange)', people:'胡静一家 · 2人', pct:'45%', pbg:'var(--orange)', days:'已住9天 / 预计20天' },
+      { cls:'available', num:'102', status:'空闲', sc:'var(--green)', people:'可容纳 2人', pct:'', pbg:'', days:'' },
+      { cls:'available', num:'103', status:'空闲', sc:'var(--green)', people:'可容纳 3人', pct:'', pbg:'', days:'' },
+      { cls:'available', num:'104', status:'空闲', sc:'var(--green)', people:'可容纳 2人', pct:'', pbg:'', days:'' },
+    ],
+  }
+};
+
+let currentCity = 'beijing';
+
+// Management page data — full lists for each city
+const cityMgmtData = {
+  beijing: {
+    applications: [
+      { id:'APP-2026-0042', applicant:'张明', patient:'张小宇', rel:'父子', hospital:'北京儿童医院', dept:'血液科', arrive:'2026-06-01', people:'3人', status:'pending' },
+      { id:'APP-2026-0041', applicant:'王丽华', patient:'陈小明', rel:'母子', hospital:'北京协和医院', dept:'神经外科', arrive:'2026-05-25', people:'2人', status:'reviewing' },
+      { id:'APP-2026-0040', applicant:'刘洋', patient:'刘思源', rel:'父子', hospital:'北大第一医院', dept:'儿科', arrive:'2026-05-22', people:'2人', status:'approved' },
+      { id:'APP-2026-0039', applicant:'赵强', patient:'赵文博', rel:'父子', hospital:'北京儿童医院', dept:'心脏外科', arrive:'2026-05-20', people:'3人', status:'checked-in' },
+      { id:'APP-2026-0038', applicant:'陈刚', patient:'陈雨桐', rel:'父女', hospital:'301医院', dept:'放疗科', arrive:'2026-05-15', people:'2人', status:'rejected' },
+      { id:'APP-2026-0037', applicant:'孙桂英', patient:'孙桂英', rel:'本人', hospital:'北京肿瘤医院', dept:'乳腺外科', arrive:'2026-05-10', people:'1人', status:'checked-out' },
+    ],
+    reviews: [
+      { id:'APP-2026-0042', applicant:'张明', patient:'张小宇', hospital:'北京儿童医院', dept:'血液科', submitted:'2026-05-24 16:30', arrive:'2026-06-01', level:1, diagnosis:'急性淋巴细胞白血病', days:'30天', people:'3人', history:[] },
+      { id:'APP-2026-0043', applicant:'刘美玲', patient:'周浩然', hospital:'北京儿童医院', dept:'心胸外科', submitted:'2026-05-25 09:15', arrive:'2026-06-05', level:1, diagnosis:'先天性心脏病', days:'45天', people:'2人', history:[] },
+    ],
+    checkins: [
+      { id:'CI-2026-0036', family:'张明一家', room:'101', people:'3人', in:'2026-05-07', out:'2026-06-06', days:18, status:'checked-in' },
+      { id:'CI-2026-0035', family:'李芳一家', room:'102', people:'2人', in:'2026-05-19', out:'2026-06-08', days:6, status:'checked-in' },
+      { id:'CI-2026-0034', family:'赵强一家', room:'202', people:'3人', in:'2026-05-20', out:'2026-07-20', days:5, status:'checked-in' },
+      { id:'CI-2026-0033', family:'孙桂英一家', room:'202', people:'2人', in:'2026-04-15', out:'2026-05-15', days:30, status:'checked-out' },
+    ],
+    opsTasks: [
+      { priority:'high', title:'采购生活物资', desc:'采购洗发水、沐浴露、纸巾等', assignee:'王姐', due:'今天', color:'#fff4e5' },
+      { priority:'normal', title:'检查102房间空调', desc:'住户反馈空调制冷效果不佳', assignee:'老张', due:'明天', color:'#f5f5f7' },
+      { priority:'normal', title:'更新公告栏信息', desc:'更新本月活动安排和医院班车时间', assignee:'小李', due:'05-28', color:'#f5f5f7' },
+      { priority:'normal', title:'月末物资盘点', desc:'统计库存并提交采购清单', assignee:'王姐', due:'05-31', color:'#f5f5f7' },
+    ],
+    opsAnnouncements: [
+      { type:'重要通知', tc:'var(--blue)', title:'6月1日起调整公共厨房使用时间', date:'05-25', author:'管理员' },
+      { type:'活动提醒', tc:'var(--orange)', title:'本周六儿童节庆祝活动，欢迎参加', date:'05-24', author:'活动组' },
+      { type:'生活贴士', tc:'var(--green)', title:'医院周边新增便民药店，24小时营业', date:'05-23', author:'管理员' },
+      { type:'一般', tc:'var(--text3)', title:'洗衣房新增烘干机已投入使用', date:'05-22', author:'管理员' },
+    ],
+    opsStats: [
+      { label:'物资充足率', val:'92%', color:'var(--green)' },
+      { label:'今日用餐人数', val:'18人', color:'' },
+      { label:'班车今日使用', val:'4次', color:'' },
+      { label:'志愿者在岗', val:'6人', color:'' },
+      { label:'本月投诉建议', val:'0条', color:'var(--green)' },
+    ],
+  },
+  shanghai: {
+    applications: [
+      { id:'APP-2026-0045', applicant:'李芳', patient:'李国栋', rel:'父女', hospital:'上海肿瘤医院', dept:'肿瘤内科', arrive:'2026-05-28', people:'2人', status:'reviewing' },
+      { id:'APP-2026-0044', applicant:'陈刚', patient:'陈雨桐', rel:'父女', hospital:'中山医院', dept:'放疗科', arrive:'2026-05-23', people:'2人', status:'pending' },
+      { id:'APP-2026-0043', applicant:'周建', patient:'周小萌', rel:'父女', hospital:'上海儿童医学中心', dept:'心胸外科', arrive:'2026-05-20', people:'3人', status:'approved' },
+      { id:'APP-2026-0042', applicant:'吴敏', patient:'吴思远', rel:'母子', hospital:'瑞金医院', dept:'血液科', arrive:'2026-05-19', people:'3人', status:'checked-in' },
+    ],
+    reviews: [
+      { id:'APP-2026-0045', applicant:'李芳', patient:'李国栋', hospital:'上海肿瘤医院', dept:'肿瘤内科', submitted:'2026-05-24 14:00', arrive:'2026-05-28', level:2, diagnosis:'肺癌术后', days:'20天', people:'2人', history:[{level:1,action:'approved',reviewer:'陈姐',role:'小家管理员',time:'2026-05-24 16:00',comment:'材料齐全，情况属实，建议通过'}] },
+      { id:'APP-2026-0044', applicant:'陈刚', patient:'陈雨桐', hospital:'中山医院', dept:'放疗科', submitted:'2026-05-23 10:30', arrive:'2026-06-01', level:1, diagnosis:'鼻咽癌', days:'35天', people:'2人', history:[] },
+    ],
+    checkins: [
+      { id:'CI-2026-0040', family:'李芳一家', room:'101', people:'2人', in:'2026-05-19', out:'2026-06-08', days:6, status:'checked-in' },
+      { id:'CI-2026-0039', family:'吴敏一家', room:'102', people:'3人', in:'2026-05-16', out:'2026-06-05', days:9, status:'checked-in' },
+      { id:'CI-2026-0038', family:'周建一家', room:'103', people:'3人', in:'2026-05-10', out:'2026-05-25', days:15, status:'checked-out' },
+    ],
+    opsTasks: [
+      { priority:'high', title:'采购医疗消毒用品', desc:'补充口罩、消毒液、手套等', assignee:'陈姐', due:'今天', color:'#fff4e5' },
+      { priority:'normal', title:'整理爱心物资', desc:'分类整理社会捐赠物资', assignee:'小王', due:'明天', color:'#f5f5f7' },
+      { priority:'normal', title:'更新医院班车时刻表', desc:'6月新时刻表已发布', assignee:'小李', due:'05-30', color:'#f5f5f7' },
+    ],
+    opsAnnouncements: [
+      { type:'重要通知', tc:'var(--blue)', title:'肿瘤医院门诊搬迁至新楼，请留意', date:'05-24', author:'管理员' },
+      { type:'生活贴士', tc:'var(--green)', title:'附近新开一家24小时便利店', date:'05-23', author:'管理员' },
+    ],
+    opsStats: [
+      { label:'物资充足率', val:'88%', color:'var(--green)' },
+      { label:'今日用餐人数', val:'12人', color:'' },
+      { label:'班车今日使用', val:'3次', color:'' },
+      { label:'志愿者在岗', val:'4人', color:'' },
+      { label:'本月投诉建议', val:'1条', color:'var(--orange)' },
+    ],
+  },
+  guangzhou: {
+    applications: [
+      { id:'APP-2026-0038', applicant:'黄伟', patient:'黄小蝶', rel:'父女', hospital:'中山大学肿瘤医院', dept:'放疗科', arrive:'2026-05-24', people:'2人', status:'pending' },
+      { id:'APP-2026-0037', applicant:'林淑芬', patient:'林建华', rel:'母女', hospital:'南方医院', dept:'肿瘤内科', arrive:'2026-05-22', people:'2人', status:'reviewing' },
+      { id:'APP-2026-0036', applicant:'马超', patient:'马天宇', rel:'父子', hospital:'广东省人民医院', dept:'心脏外科', arrive:'2026-05-20', people:'3人', status:'approved' },
+      { id:'APP-2026-0035', applicant:'何丽', patient:'何明明', rel:'母子', hospital:'广州儿童医院', dept:'血液科', arrive:'2026-05-18', people:'3人', status:'checked-in' },
+    ],
+    reviews: [
+      { id:'APP-2026-0038', applicant:'黄伟', patient:'黄小蝶', hospital:'中山大学肿瘤医院', dept:'放疗科', submitted:'2026-05-24 08:30', arrive:'2026-05-28', level:1, diagnosis:'乳腺癌', days:'28天', people:'2人', history:[] },
+    ],
+    checkins: [
+      { id:'CI-2026-0030', family:'何丽一家', room:'101', people:'2人', in:'2026-05-18', out:'2026-06-05', days:7, status:'checked-in' },
+      { id:'CI-2026-0029', family:'马超一家', room:'103', people:'3人', in:'2026-05-18', out:'2026-06-07', days:7, status:'checked-in' },
+    ],
+    opsTasks: [
+      { priority:'high', title:'采购儿童图书玩具', desc:'为六一活动准备物资', assignee:'黄姐', due:'05-28', color:'#fff4e5' },
+      { priority:'normal', title:'清洗公共区域空调', desc:'定期维护', assignee:'老李', due:'05-30', color:'#f5f5f7' },
+    ],
+    opsAnnouncements: [
+      { type:'活动提醒', tc:'var(--orange)', title:'六一儿童节珠江公园出游报名中', date:'05-24', author:'活动组' },
+      { type:'生活贴士', tc:'var(--green)', title:'医院对面新开一家营养粥铺', date:'05-22', author:'管理员' },
+    ],
+    opsStats: [
+      { label:'物资充足率', val:'90%', color:'var(--green)' },
+      { label:'今日用餐人数', val:'10人', color:'' },
+      { label:'班车今日使用', val:'2次', color:'' },
+      { label:'志愿者在岗', val:'3人', color:'' },
+      { label:'本月投诉建议', val:'0条', color:'var(--green)' },
+    ],
+  },
+  chengdu: {
+    applications: [
+      { id:'APP-2026-0039', applicant:'赵强', patient:'赵文博', rel:'父子', hospital:'华西医院', dept:'心脏外科', arrive:'2026-05-20', people:'3人', status:'checked-in' },
+      { id:'APP-2026-0033', applicant:'孙伟', patient:'孙雨晴', rel:'父女', hospital:'四川省人民医院', dept:'儿科', arrive:'2026-05-19', people:'2人', status:'pending' },
+      { id:'APP-2026-0032', applicant:'周华', patient:'周明明', rel:'父子', hospital:'华西第二医院', dept:'神经科', arrive:'2026-05-18', people:'2人', status:'reviewing' },
+      { id:'APP-2026-0031', applicant:'吴刚', patient:'吴小天', rel:'父子', hospital:'成都儿童医院', dept:'血液科', arrive:'2026-05-17', people:'3人', status:'approved' },
+    ],
+    reviews: [
+      { id:'APP-2026-0033', applicant:'孙伟', patient:'孙雨晴', hospital:'四川省人民医院', dept:'儿科', submitted:'2026-05-19 11:00', arrive:'2026-05-25', level:3, diagnosis:'川崎病', days:'21天', people:'2人', history:[{level:1,action:'approved',reviewer:'张姐',role:'小家管理员',time:'2026-05-20 09:00',comment:'材料完整，符合条件'},{level:2,action:'approved',reviewer:'刘主任',role:'区域负责人',time:'2026-05-21 14:00',comment:'资源可匹配，建议批准'}] },
+      { id:'APP-2026-0032', applicant:'周华', patient:'周明明', hospital:'华西第二医院', dept:'神经科', submitted:'2026-05-18 15:00', arrive:'2026-05-30', level:2, diagnosis:'癫痫', days:'40天', people:'2人', history:[{level:1,action:'approved',reviewer:'张姐',role:'小家管理员',time:'2026-05-19 10:00',comment:'情况属实，建议通过'}] },
+    ],
+    checkins: [
+      { id:'CI-2026-0025', family:'赵强一家', room:'101', people:'3人', in:'2026-05-20', out:'2026-07-20', days:5, status:'checked-in' },
+      { id:'CI-2026-0024', family:'吴刚一家', room:'103', people:'3人', in:'2026-05-15', out:'2026-06-15', days:10, status:'checked-in' },
+    ],
+    opsTasks: [
+      { priority:'high', title:'采购高原防护用品', desc:'准备防晒、氧气瓶等物', assignee:'老张', due:'今天', color:'#fff4e5' },
+      { priority:'normal', title:'整理捐赠衣物', desc:'分类夏装捐赠', assignee:'小李', due:'明天', color:'#f5f5f7' },
+    ],
+    opsAnnouncements: [
+      { type:'重要通知', tc:'var(--blue)', title:'华西医院门诊搬迁新院区，路线更新', date:'05-23', author:'管理员' },
+      { type:'活动提醒', tc:'var(--orange)', title:'六一户外野餐活动报名中', date:'05-22', author:'活动组' },
+    ],
+    opsStats: [
+      { label:'物资充足率', val:'85%', color:'var(--orange)' },
+      { label:'今日用餐人数', val:'8人', color:'' },
+      { label:'班车今日使用', val:'2次', color:'' },
+      { label:'志愿者在岗', val:'3人', color:'' },
+      { label:'本月投诉建议', val:'0条', color:'var(--green)' },
+    ],
+  },
+  wuhan: {
+    applications: [
+      { id:'APP-2026-0035', applicant:'郑明', patient:'郑小川', rel:'父子', hospital:'武汉同济医院', dept:'血液科', arrive:'2026-05-24', people:'2人', status:'pending' },
+      { id:'APP-2026-0034', applicant:'杨芳', patient:'杨建华', rel:'母女', hospital:'武汉协和医院', dept:'肿瘤内科', arrive:'2026-05-21', people:'2人', status:'reviewing' },
+      { id:'APP-2026-0033', applicant:'彭涛', patient:'彭乐乐', rel:'父子', hospital:'湖北省人民医院', dept:'儿科', arrive:'2026-05-19', people:'3人', status:'approved' },
+      { id:'APP-2026-0032', applicant:'胡静', patient:'胡天宇', rel:'母子', hospital:'武汉儿童医院', dept:'心脏外科', arrive:'2026-05-16', people:'3人', status:'checked-in' },
+    ],
+    reviews: [
+      { id:'APP-2026-0035', applicant:'郑明', patient:'郑小川', hospital:'武汉同济医院', dept:'血液科', submitted:'2026-05-24 16:00', arrive:'2026-06-01', level:1, diagnosis:'急性淋巴细胞白血病', days:'35天', people:'2人', history:[] },
+    ],
+    checkins: [
+      { id:'CI-2026-0022', family:'胡静一家', room:'101', people:'2人', in:'2026-05-16', out:'2026-06-05', days:9, status:'checked-in' },
+      { id:'CI-2026-0021', family:'彭涛一家', room:'103', people:'3人', in:'2026-05-10', out:'2026-05-30', days:15, status:'checked-in' },
+    ],
+    opsTasks: [
+      { priority:'high', title:'补充夏季防暑物资', desc:'采购风扇、凉席、藿香正气水', assignee:'陈姐', due:'今天', color:'#fff4e5' },
+      { priority:'normal', title:'检查各房间空调', desc:'入夏前全面检查制冷效果', assignee:'老周', due:'05-28', color:'#f5f5f7' },
+    ],
+    opsAnnouncements: [
+      { type:'生活贴士', tc:'var(--green)', title:'夏季防暑降温小贴士已张贴', date:'05-23', author:'管理员' },
+      { type:'活动提醒', tc:'var(--orange)', title:'六一儿童节派对报名中', date:'05-22', author:'活动组' },
+    ],
+    opsStats: [
+      { label:'物资充足率', val:'80%', color:'var(--orange)' },
+      { label:'今日用餐人数', val:'6人', color:'' },
+      { label:'班车今日使用', val:'2次', color:'' },
+      { label:'志愿者在岗', val:'2人', color:'' },
+      { label:'本月投诉建议', val:'0条', color:'var(--green)' },
+    ],
+  },
+};
+
+function switchCity(cityKey) {
+  currentCity = cityKey;
+  const d = cityData[cityKey];
+
+  // Update sidebar city buttons
+  document.querySelectorAll('.city-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.city === cityKey);
+  });
+  // Also update header city buttons (if any)
+  document.querySelectorAll('.city-option').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.city === cityKey);
+  });
+
+  // Update subtitle
+  document.getElementById('dashboard-subtitle').textContent = d.subtitle;
+
+  // Update stats
+  const statsGrid = document.getElementById('dashboard-stats');
+  statsGrid.innerHTML = d.stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-icon" style="background:${s.bg};">${s.icon}</div>
+      <div>
+        <div class="stat-value">${s.val}</div>
+        <div class="stat-label">${s.label}</div>
+        <div class="stat-change"${s.changeColor ? ` style="color:${s.changeColor}"` : ''}>${s.change}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Update recent applications
+  const tbody = document.getElementById('dashboard-recent-apps');
+  const badgeMap = {
+    '待审核': 'badge-pending', '审核中': 'badge-reviewing',
+    '已通过': 'badge-approved', '已入住': 'badge-checked-in', '已拒绝': 'badge-rejected'
+  };
+  tbody.innerHTML = d.apps.map(a => `
+    <tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td><span class="badge ${badgeMap[a[3]]}">${a[3]}</span></td><td>${a[4]}</td></tr>
+  `).join('');
+
+  // Update activities
+  const acts = document.getElementById('dashboard-activities');
+  acts.innerHTML = d.activities.map(a => `
+    <div class="activity-card">
+      <div class="activity-date">
+        <span class="day">${a.day}</span><span class="month">${a.month}</span>
+      </div>
+      <div class="activity-info">
+        <div class="title">${a.title}</div>
+        <div class="meta">${a.meta}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Update rooms
+  const rooms = document.getElementById('dashboard-rooms');
+  rooms.innerHTML = d.rooms.map(r => {
+    let inner = `<div class="room-num">${r.num}</div><div class="room-status" style="color:${r.sc};">${r.status}</div><div class="room-people">${r.people}</div>`;
+    if (r.pct) {
+      inner += `<div class="progress-bar mt-2"><div class="progress-fill" style="width:${r.pct};background:${r.pbg};"></div></div><div class="text-sm text-muted mt-2">${r.days}</div>`;
+    }
+    return `<div class="room-card ${r.cls}" onclick="openRoomDetail('${r.num}')">${inner}</div>`;
+  }).join('');
+
+  // Subtle particle burst on switch
+  const midX = window.innerWidth / 2;
+  explode(midX - 40, 180);
+  setTimeout(() => explode(midX + 40, 190), 100);
+
+  // Re-render current management page
+  const activePage = document.querySelector('.page.active');
+  if (activePage) {
+    const pageId = activePage.id.replace('page-', '');
+    if (pageId === 'applications') renderApplicationsPage();
+    else if (pageId === 'reviews') renderReviewsPage();
+    else if (pageId === 'checkin') renderCheckinPage();
+    else if (pageId === 'homes') renderHomesPage();
+    else if (pageId === 'operations') renderOperationsPage();
+  }
+}
+
+// Sidebar city button handlers
+document.querySelectorAll('.city-opt').forEach(btn => {
+  btn.addEventListener('click', () => { switchCity(btn.dataset.city); closeMobileMenu(); });
+});
+
+/* ================================================================
+   MANAGEMENT PAGE RENDER FUNCTIONS
+   ================================================================ */
+const statusMap = {
+  'pending': '待审核', 'reviewing': '审核中', 'approved': '已通过',
+  'rejected': '已拒绝', 'checked-in': '已入住', 'checked-out': '已退房'
+};
+const badgeClassMap = {
+  'pending': 'badge-pending', 'reviewing': 'badge-reviewing', 'approved': 'badge-approved',
+  'rejected': 'badge-rejected', 'checked-in': 'badge-checked-in', 'checked-out': 'badge-checked-out'
+};
+
+function renderApplicationsPage() {
+  const d = cityMgmtData[currentCity];
+  const tbody = document.querySelector('#page-applications tbody');
+  if (!tbody) return;
+  tbody.innerHTML = d.applications.map(a => `
+    <tr>
+      <td style="font-family:monospace;font-size:13px;">${a.id}</td>
+      <td>${a.applicant}</td><td>${a.patient}</td><td>${a.rel}</td>
+      <td>${a.hospital}</td><td>${a.dept}</td><td>${a.arrive}</td><td>${a.people}</td>
+      <td><span class="badge ${badgeClassMap[a.status]}">${statusMap[a.status]}</span></td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="viewApplication('${a.id}')">查看</button>
+        ${a.status === 'pending' ? `<button class="btn btn-sm btn-primary" style="margin-left:4px;" onclick="navigateTo('reviews')">审核</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderReviewsPage() {
+  const d = cityMgmtData[currentCity];
+  const queueContainer = document.querySelector('#page-reviews .grid-2 .card:first-child > div');
+  if (!queueContainer) return;
+  const levelLabel = ['','初审','复核','终审'];
+  const levelBadge = ['','badge-pending','badge-reviewing','badge-reviewing'];
+  queueContainer.innerHTML = d.reviews.length === 0
+    ? '<div style="text-align:center;padding:30px;color:var(--text3);">暂无待审核申请</div>'
+    : d.reviews.map(r => `
+      <div style="padding:14px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;cursor:pointer;" onclick="openReviewModal('${r.id}')">
+        <div class="flex-between mb-4">
+          <span style="font-weight:600;">${r.id}</span>
+          <span class="badge ${levelBadge[r.level]}">${levelLabel[r.level]}审核中</span>
+        </div>
+        <div style="font-size:14px;">${r.applicant} 为 ${r.patient} 申请 — ${r.hospital} ${r.dept}</div>
+        <div class="text-sm text-muted mt-2">提交时间：${r.submitted} · 预计入住：${r.arrive} · 当前：第${r.level}级审批</div>
+      </div>
+    `).join('');
+}
+
+function renderCheckinPage() {
+  const d = cityMgmtData[currentCity];
+  const tbody = document.querySelector('#page-checkin tbody');
+  if (!tbody) return;
+  tbody.innerHTML = d.checkins.map(c => `
+    <tr>
+      <td style="font-family:monospace;">${c.id}</td>
+      <td>${c.family}</td><td>${c.room}</td><td>${c.people}</td>
+      <td>${c.in}</td><td>${c.out}</td><td>${c.days}天</td>
+      <td><span class="badge ${badgeClassMap[c.status]}">${c.status === 'checked-in' ? '居住中' : '已退房'}</span></td>
+      <td>
+        <button class="btn btn-sm btn-outline">详情</button>
+        ${c.status === 'checked-in' ? `<button class="btn btn-sm btn-outline" style="margin-left:4px;color:var(--orange);border-color:var(--orange);" onclick="navigateTo('checkout')">办理退房</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderHomesPage() {
+  // Use cityData rooms + roomData
+  const d = cityData[currentCity];
+  const gridContainer = document.querySelector('#page-homes .room-grid');
+  if (!gridContainer) return;
+  gridContainer.innerHTML = d.rooms.map(r => `
+    <div class="room-card ${r.cls}" onclick="openRoomDetail('${r.num}')">
+      <div class="room-num">${r.num}</div>
+      <div class="room-status" style="color:${r.sc};">${r.status}</div>
+      <div class="room-people">${r.people}</div>
+    </div>
+  `).join('');
+  // Also add the maintenance room if city has one
+  if (currentCity === 'chengdu') {
+    gridContainer.innerHTML += `
+    <div class="room-card maintenance" onclick="openRoomDetail('201')">
+      <div class="room-num">201</div>
+      <div class="room-status" style="color:var(--text3);">维护中</div>
+      <div class="room-people">空调维修 · 预计05-28</div>
+    </div>`;
+  }
+}
+
+function renderOperationsPage() {
+  const d = cityMgmtData[currentCity];
+  // Render tasks
+  const taskContainer = document.querySelector('#page-operations .grid-3 .card:first-child > div:last-child, #page-operations .grid-3 > div:first-child > div:last-of-type');
+  // Find task board content area
+  const opsGrid = document.querySelector('#page-operations .grid-3');
+  if (!opsGrid) return;
+  const cards = opsGrid.querySelectorAll('.card');
+  // Tasks (first card)
+  if (cards[0]) {
+    const taskArea = cards[0].querySelector('div[style]') || cards[0].querySelector('div:last-child');
+    if (taskArea) {
+      taskArea.innerHTML = d.opsTasks.map(t => `
+        <div style="padding:10px 12px;background:${t.color};border-radius:8px;margin-bottom:8px;font-size:13px;">
+          <div style="font-weight:600;">${t.priority === 'high' ? '🔴 高优：' : ''}${t.title}</div>
+          <div class="text-muted">${t.desc}</div>
+          <div class="text-sm text-muted mt-2">负责人：${t.assignee} · 截止：${t.due}</div>
+        </div>
+      `).join('');
+    }
+  }
+  // Announcements (second card)
+  if (cards[1]) {
+    const annArea = cards[1].querySelector('div[style]') || cards[1].querySelector('div:last-child');
+    if (annArea) {
+      annArea.innerHTML = d.opsAnnouncements.map(a => `
+        <div style="padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <div style="font-size:12px;color:${a.tc};font-weight:600;margin-bottom:3px;">${a.type}</div>
+          <div style="font-weight:600;font-size:14px;">${a.title}</div>
+          <div class="text-sm text-muted">${a.date} · ${a.author}</div>
+        </div>
+      `).join('');
+    }
+  }
+  // Stats (third card)
+  if (cards[2]) {
+    const statsArea = cards[2].querySelector('div[style]') || cards[2].querySelector('div:last-child');
+    if (statsArea) {
+      statsArea.innerHTML = d.opsStats.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f5;">
+          <span class="text-sm">${s.label}</span>
+          <span style="font-weight:600;${s.color ? `color:${s.color};` : ''}">${s.val}</span>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay').forEach(o => {
+      if (o.style.display === 'flex') closeModal(o.id);
+    });
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    showToast('🔍 全局搜索 (功能开发中)');
+  }
+});
+
+/* ================================================================
+   PARTICLE SYSTEM — Floating background + Click explosion
+   ================================================================ */
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let mouseX = -100, mouseY = -100;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// Particle class
+class Particle {
+  constructor(x, y, vx, vy, size, color, life, type) {
+    this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+    this.size = size; this.color = color; this.life = life;
+    this.maxLife = life; this.type = type || 'float';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.type === 'burst') {
+      this.vy += 0.12; // gravity
+      this.vx *= 0.99;
+    }
+    this.life--;
+  }
+  draw(ctx) {
+    const alpha = this.type === 'float' ? 0.35 * (this.life / this.maxLife) : this.life / this.maxLife;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * (0.6 + 0.4 * (this.life / this.maxLife)), 0, Math.PI * 2);
+    ctx.fillStyle = this.color.replace('1)', `${alpha})`).replace('rgb', 'rgba');
+    if (this.color.startsWith('#')) {
+      const r = parseInt(this.color.slice(1,3), 16);
+      const g = parseInt(this.color.slice(3,5), 16);
+      const b = parseInt(this.color.slice(5,7), 16);
+      ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+    }
+    ctx.fill();
+  }
+}
+
+// Floating colors — warm sunflower + apple palette
+const floatColors = [
+  '#ff9500','#ff6b35','#ffcc02','#ff9f43',
+  '#0071e3','#5ac8fa','#34c759','#af52de',
+  '#ff375f','#ff9f0a','#64d2ff','#30d158',
+];
+
+// Create floating particles
+function initFloatingParticles(count) {
+  for (let i = 0; i < count; i++) {
+    particles.push(new Particle(
+      Math.random() * canvas.width,
+      Math.random() * canvas.height,
+      (Math.random() - 0.5) * 0.3,
+      (Math.random() - 0.5) * 0.3 - 0.15,
+      Math.random() * 3 + 1.5,
+      floatColors[Math.floor(Math.random() * floatColors.length)],
+      300 + Math.random() * 400,
+      'float'
+    ));
+  }
+}
+initFloatingParticles(50);
+
+// Click explosion
+function explode(x, y) {
+  const count = 24 + Math.floor(Math.random() * 16);
+  const burstColors = ['#ff9500','#ff6b35','#ffcc02','#ff9f0a','#ff375f','#0071e3','#ff3b6f','#af52de'];
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+    const speed = 1.5 + Math.random() * 5;
+    const size = 2 + Math.random() * 5;
+    particles.push(new Particle(
+      x, y,
+      Math.cos(angle) * speed,
+      Math.sin(angle) * speed,
+      size,
+      burstColors[Math.floor(Math.random() * burstColors.length)],
+      45 + Math.random() * 50,
+      'burst'
+    ));
+  }
+  // Add a few tiny sunflower-like particles
+  for (let i = 0; i < 6; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 20 + Math.random() * 30;
+    particles.push(new Particle(
+      x + Math.cos(angle) * dist * 0.3,
+      y + Math.sin(angle) * dist * 0.3,
+      Math.cos(angle) * 2,
+      Math.sin(angle) * 2,
+      6 + Math.random() * 4,
+      '#ffcc02',
+      30 + Math.random() * 20,
+      'burst'
+    ));
+  }
+}
+
+// Click handler for explosion
+document.addEventListener('click', (e) => {
+  // Don't explode on interactive elements to avoid interference
+  const tag = e.target.tagName.toLowerCase();
+  const isInteractive = ['button','a','input','select','textarea','.like-btn','.interact-btn'].includes(tag) ||
+    e.target.closest('button,a,input,select,textarea,.nav-item,.tab,.story-card,.opportunity-card,.shift-slot');
+  if (!isInteractive || e.target.closest('.story-hero')) {
+    explode(e.clientX, e.clientY);
+  }
+  // Always allow explosion on story cards and hero
+  if (e.target.closest('.story-card') || e.target.closest('.story-hero')) {
+    explode(e.clientX, e.clientY);
+  }
+});
+
+// Heart ripple on double-click
+document.addEventListener('dblclick', (e) => {
+  for (let i = 0; i < 8; i++) {
+    const angle = (Math.PI * 2 * i) / 8;
+    const el = document.createElement('div');
+    el.className = 'heart-burst';
+    el.textContent = ['💛','🧡','💝','✨','💫','🌟','💕','🌻'][i];
+    el.style.position = 'fixed';
+    el.style.left = e.clientX + 'px';
+    el.style.top = e.clientY + 'px';
+    el.style.pointerEvents = 'none';
+    el.style.zIndex = '999';
+    el.style.fontSize = (16 + Math.random() * 20) + 'px';
+    el.style.setProperty('--hx', Math.cos(angle) * (40 + Math.random() * 80) + 'px');
+    el.style.setProperty('--hy', Math.sin(angle) * (40 + Math.random() * 80) - 30 + 'px');
+    el.style.animation = 'heartFly 1.2s ease-out forwards';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1300);
+  }
+  explode(e.clientX, e.clientY);
+});
+
+// Animation loop
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Update and draw particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].update();
+    particles[i].draw(ctx);
+    if (particles[i].life <= 0) {
+      particles.splice(i, 1);
+    }
+  }
+
+  // Replenish floating particles
+  const floatingCount = particles.filter(p => p.type === 'float').length;
+  if (floatingCount < 45) {
+    particles.push(new Particle(
+      Math.random() * canvas.width,
+      canvas.height + 10,
+      (Math.random() - 0.5) * 0.3,
+      -(0.1 + Math.random() * 0.25),
+      Math.random() * 3 + 1.5,
+      floatColors[Math.floor(Math.random() * floatColors.length)],
+      300 + Math.random() * 400,
+      'float'
+    ));
+  }
+
+  // Wrap floating particles
+  particles.forEach(p => {
+    if (p.type === 'float') {
+      if (p.x < -20) p.x = canvas.width + 20;
+      if (p.x > canvas.width + 20) p.x = -20;
+      if (p.y < -20) p.y = canvas.height + 20;
+      if (p.y > canvas.height + 20) p.y = -20;
+    }
+  });
+
+  // Keep particle count reasonable
+  if (particles.length > 300) {
+    particles = particles.slice(-250);
+  }
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ================================================================
+   STORY INTERACTIONS
+   ================================================================ */
+const storyData = {
+  'featured': {
+    title: '从绝望到希望：一个白血病患儿家庭的300天',
+    author: '张小宇妈妈', location: '北京小家', date: '2026-05-20',
+    likes: 456, saved: false, liked: false,
+    content: `
+      <div class="story-full">
+        <p>2025年7月15日，我永远记得那一天。</p>
+        <p>小宇被确诊为急性淋巴细胞白血病的时候，我的整个世界都塌了。医生说需要立即住院治疗，但我们在贵州的小县城，当地医院条件有限，建议我们转院到北京儿童医院。</p>
+        <div class="quote">"那时候我连北京在哪里都不太清楚，只知道那是一个很远很远的地方。但我们没有选择，为了孩子，再远也要去。"</div>
+        <p>到了北京，第一个难题就是住的问题。医院附近的酒店一天就要300多，我们根本负担不起。就在我们最无助的时候，医院的社工帮我们联系到了"加油小葵"北京小家。</p>
+        <p>我还记得第一天到小家的情景。王姐在门口迎接我们，帮我们拎行李，带我们到房间。房间虽然不大，但干净整洁，有独立的卫生间，还有一个小厨房。最重要的是，这里离医院只有十分钟的步行距离。</p>
+        <p>在小家的日子里，我们遇到了很多和我们一样的家庭。每天晚上，大家会在公共区域聊聊天，分享就诊经验，互相打气。李阿姨会煲汤给我们，王姐会帮我们照看孩子让我们能喘口气。</p>
+        <p>300天过去了，小宇的病情稳定了很多。医生说再坚持半年，如果一切顺利就可以回家了。这300天里，我流过无数次的眼泪，但有更多次是被小家里的温暖感动到落泪。</p>
+        <div class="quote">"加油小葵，不只是给了我们一个住的地方，更给了我们一个在异乡的家。这里的人让我们相信，即使是最黑暗的隧道，也有走到尽头的那一天。"</div>
+        <p>我想对所有正在经历这一切的家庭说：你们不是一个人在战斗。在这条艰难的路上，总有人愿意为你点亮一盏灯。</p>
+      </div>
+    `
+  },
+  's1': {
+    title: '小宇的第一次化疗：妈妈的陪护日记',
+    author: '张小宇妈妈', location: '北京小家', date: '2026-05-18',
+    likes: 128, saved: false, liked: false,
+    content: `
+      <div class="story-full">
+        <p>第一天走进化疗室的时候，我腿都是软的。小宇紧紧抓着我的手，小声问："妈妈，我会不会死？"</p>
+        <p>我的眼泪一下子就涌出来了，但我拼命忍住，笑着对他说："不会的，医生叔叔说你会好起来的。妈妈会一直陪着你。"</p>
+        <div class="quote">"是小家的王姐一直握着我的手，告诉我每个孩子都会害怕，但都会勇敢地走过去。她陪了我们整整四个小时。"</div>
+        <p>化疗的过程比想象中要长。小宇中途吐了两次，王姐帮忙清理，还给我们拿来了温水和毛巾。她说她见过太多孩子熬过这一关，每一个都是小英雄。</p>
+        <p>那天晚上回到小家，隔壁的李阿姨端来了一碗热腾腾的鸡汤，说是特意为小宇熬的。小宇喝了一口，说："妈妈，这个汤和奶奶做的味道一样。"</p>
+        <p>那一刻我知道，我们来对地方了。</p>
+      </div>
+    `
+  },
+  's2': {
+    title: '志愿者日记：在小家做义工的第一年',
+    author: '志愿者小林', location: '上海小家', date: '2026-05-15',
+    likes: 96, saved: false, liked: false,
+    content: `
+      <div class="story-full">
+        <p>一年前，我因为学校的社会实践要求来到了上海小家。当时只是想着完成学分任务，没想到这一来就是一年。</p>
+        <p>第一次见到这些孩子的时候，我紧张得不知道该说什么。他们有些戴着口罩，有些刚做完化疗脸色苍白。但当一个小女孩拉着我的手去看她画的画时，所有的紧张都消失了。</p>
+        <div class="quote">"这些孩子的生命力远超我的想象。他们在面对病痛时展现出的勇气，让我这个'健康人'感到惭愧。"</div>
+        <p>每个周末来小家陪孩子们玩耍、做手工、读绘本，成了我大学生活中最期待的事。我看到有孩子从最初的沉默寡言变得开朗爱笑，看到有家庭从绝望中找到希望。</p>
+        <p>这一年教会我的，远比我在课堂上学到的更多。志愿服务不是单向的给予，而是一种相互的治愈。</p>
+      </div>
+    `
+  },
+  's3': {
+    title: '康复三周年：我想对所有小家庭说声谢谢',
+    author: '康复者陈雨桐', location: '广州小家', date: '2026-05-10',
+    likes: 215, saved: false, liked: false,
+    content: `
+      <div class="story-full">
+        <p>三年了，每次复查都是好消息。医生说我可以正式宣布"康复"了。</p>
+        <p>回想起在广州治疗的那段日子，最难忘的不是打针吃药的痛苦——虽然那确实很痛苦——而是小家里那些温暖的笑脸。</p>
+        <div class="quote">"我记得有个阿姨每次看到我都会说'小雨桐今天气色真好'，哪怕我刚吐完、脸色苍白得像纸一样。后来我明白，她是在给我力量。"</div>
+        <p>我现在已经回到学校正常上课了。有时候同学问我那段经历，我会说：那是一段很苦的日子，但因为有很多人的爱，回忆起来心里是暖的。</p>
+        <p>我想对所有还在战斗的家庭说：坚持下去，隧道尽头真的有光。也想对所有志愿者和小家的工作人员说：谢谢你们，你们做的每一件小事，都可能是别人生命里的一束光。</p>
+      </div>
+    `
+  },
+  's6': {
+    title: '爸爸的背：一个父亲365天的陪伴',
+    author: '匿名投稿', location: '上海小家', date: '2026-05-08',
+    likes: 176, saved: false, liked: false,
+    content: `
+      <div class="story-full">
+        <p>从孩子确诊那天起，他就辞掉了工作。每天早上背着孩子从住处走到医院，365天风雨无阻。</p>
+        <p>孩子化疗后没有力气走路，他就背着。孩子夜里难受睡不着，他就抱着在走廊里来回走。我们问他累不累，他笑着说："只要孩子能好起来，走多少路都值得。"</p>
+        <div class="quote">"父爱如山，不是一句空话。这位爸爸用他365天不曾弯曲的脊背，撑起了一个孩子活下去的希望。"</div>
+        <p>这就是小家里每天都在发生的故事——平凡，却让人相信这个世界始终有光。</p>
+      </div>
+    `
+  }
+};
+
+// Fill in missing story data
+['s4','s5'].forEach(id => {
+  if (!storyData[id]) {
+    storyData[id] = {
+      title: '暖心故事', author: '小家成员', location: '北京小家',
+      date: '2026-05-01', likes: 50, content: '<div class="story-full"><p>故事内容正在整理中...</p></div>'
+    };
+  }
+});
+
+function openStoryDetail(id) {
+  const s = storyData[id] || storyData['featured'];
+  document.getElementById('modal-story-title').textContent = s.title;
+  const body = document.getElementById('modal-story-body');
+  body.innerHTML = `
+    <div style="margin-bottom:16px;">
+      <span style="font-weight:600;">${s.author}</span>
+      <span class="text-sm text-muted" style="margin-left:8px;">${s.location}</span>
+      <span class="text-sm text-muted" style="margin-left:8px;">${s.date}</span>
+    </div>
+    ${s.content}
+  `;
+  // Reset like/save buttons
+  const likeBtn = document.getElementById('story-like-btn');
+  const saveBtn = document.getElementById('story-save-btn');
+  likeBtn.textContent = (s.liked ? '❤️' : '🤍') + ' 暖心 ' + s.likes;
+  likeBtn.classList.toggle('liked', s.liked);
+  saveBtn.textContent = (s.saved ? '🔖' : '🔖') + ' 收藏';
+  saveBtn.classList.toggle('saved', s.saved);
+  // Store current story id
+  document.getElementById('modal-story').dataset.storyId = id;
+  openModal('modal-story');
+}
+
+function toggleStoryLike() {
+  const id = document.getElementById('modal-story').dataset.storyId;
+  if (!id || !storyData[id]) return;
+  const s = storyData[id];
+  s.liked = !s.liked;
+  s.likes += s.liked ? 1 : -1;
+  const btn = document.getElementById('story-like-btn');
+  btn.textContent = (s.liked ? '❤️' : '🤍') + ' 暖心 ' + s.likes;
+  btn.classList.toggle('liked', s.liked);
+  if (s.liked) {
+    // Heart burst animation
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    explode(cx, cy);
+    for (let i = 0; i < 6; i++) {
+      const el = document.createElement('div');
+      el.className = 'heart-burst';
+      el.textContent = ['❤️','💛','🧡','✨','💫','🌻'][i];
+      el.style.position = 'fixed';
+      el.style.left = cx + 'px';
+      el.style.top = cy + 'px';
+      el.style.pointerEvents = 'none';
+      el.style.zIndex = '999';
+      el.style.fontSize = '18px';
+      const angle = (Math.PI * 2 * i) / 6;
+      el.style.setProperty('--hx', Math.cos(angle) * 50 + 'px');
+      el.style.setProperty('--hy', Math.sin(angle) * 50 - 20 + 'px');
+      el.style.animation = 'heartFly 1s ease-out forwards';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+  }
+}
+
+function toggleStorySave() {
+  const id = document.getElementById('modal-story').dataset.storyId;
+  if (!id || !storyData[id]) return;
+  storyData[id].saved = !storyData[id].saved;
+  const btn = document.getElementById('story-save-btn');
+  btn.textContent = (storyData[id].saved ? '🔖' : '🔖') + ' 收藏';
+  btn.classList.toggle('saved', storyData[id].saved);
+  showToast(storyData[id].saved ? '🔖 已添加到你的收藏' : '已取消收藏');
+}
+
+function shareStory() {
+  const title = document.getElementById('modal-story-title').textContent;
+  showToast('📤 已复制分享链接：「' + title + '」');
+  // Visual feedback
+  const btn = event.target;
+  const rect = btn.getBoundingClientRect();
+  explode(rect.left + rect.width/2, rect.top + rect.height/2);
+}
+
+function likeStory(btn, id) {
+  if (!storyData[id]) {
+    storyData[id] = { likes: 0, liked: false };
+  }
+  storyData[id].liked = !storyData[id].liked;
+  storyData[id].likes += storyData[id].liked ? 1 : -1;
+  btn.textContent = storyData[id].liked ? '❤️' : '🤍';
+  btn.classList.toggle('liked', storyData[id].liked);
+  btn.nextElementSibling && (btn.nextElementSibling.textContent = ' ' + storyData[id].likes);
+  // Small particle burst on like
+  const rect = btn.getBoundingClientRect();
+  if (storyData[id].liked) {
+    explode(rect.left + rect.width/2, rect.top + rect.height/2);
+  }
+}
+
+function openPublishStory() {
+  openModal('modal-publish-story');
+}
+
+function submitStory() {
+  closeModal('modal-publish-story');
+  const toastEl = document.getElementById('toast');
+  toastEl.innerHTML = '<span class="toast-icon">✅</span> 故事已提交审核，感谢你的分享！';
+  toastEl.style.opacity = '1';
+  setTimeout(() => { toastEl.style.opacity = '0'; toastEl.innerHTML = ''; }, 3000);
+  // Celebrate with particles
+  explode(window.innerWidth/2, window.innerHeight/2);
+  setTimeout(() => explode(window.innerWidth/2 - 60, window.innerHeight/2 - 30), 150);
+  setTimeout(() => explode(window.innerWidth/2 + 60, window.innerHeight/2 + 20), 300);
+}
+
+/* ================================================================
+   VOLUNTEER INTERACTIONS
+   ================================================================ */
+function openVolunteerSignup() {
+  openModal('modal-volunteer');
+}
+
+function submitVolunteer() {
+  closeModal('modal-volunteer');
+  const toastEl = document.getElementById('toast');
+  toastEl.innerHTML = '<span class="toast-icon">🤝</span> 志愿者申请已提交！欢迎加入小葵大家庭';
+  toastEl.style.opacity = '1';
+  setTimeout(() => { toastEl.style.opacity = '0'; toastEl.innerHTML = ''; }, 3000);
+  // Green celebration particles
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => explode(cx + (Math.random()-0.5)*200, cy + (Math.random()-0.5)*150), i * 120);
+  }
+}
+
+/* ================================================================
+   ROOM DETAILS
+   ================================================================ */
+const roomData = {
+  '101': {
+    num: '101', type: '三人间', bathroom: '独立卫浴', area: '28㎡', floor: '1层',
+    status: 'occupied', statusLabel: '已入住', statusColor: 'var(--orange)',
+    family: '张明一家', people: 3, members: '张明(父) · 张小宇(患儿) · 王秀兰(祖母)',
+    checkIn: '2026-05-07', expectedOut: '2026-06-06',
+    daysStayed: 18, totalDays: 30,
+    hospital: '北京儿童医院', department: '血液科', diagnosis: '急性淋巴细胞白血病',
+    specialNeeds: ['儿童防护床栏', '独立小冰箱（药品冷藏）', '靠近电梯'],
+    dietary: '患儿需低菌饮食，避免生冷食物；祖母需低盐饮食',
+    notes: '张小宇已完成第2次化疗，恢复情况良好。家属希望延长居住至6月中旬。祖母有轻度高血压，需注意。',
+    contact: '张明 138****5678',
+    maintenanceLog: ['05-10 更换床单被套', '05-15 空调滤网清洗', '05-20 例行安全检查'],
+    history: ['2026-05-07 入住', '2026-05-10 参加新家庭欢迎会', '2026-05-18 参加心理支持活动'],
+  },
+  '102': {
+    num: '102', type: '双人间', bathroom: '公共卫浴', area: '22㎡', floor: '1层',
+    status: 'occupied', statusLabel: '已入住', statusColor: 'var(--orange)',
+    family: '李芳一家', people: 2, members: '李芳(女) · 李国栋(患者/父)',
+    checkIn: '2026-05-19', expectedOut: '2026-06-08',
+    daysStayed: 6, totalDays: 20,
+    hospital: '上海肿瘤医院', department: '肿瘤内科', diagnosis: '肺癌术后辅助化疗',
+    specialNeeds: ['轮椅通道', '床旁陪护椅'],
+    dietary: '患者术后需高蛋白流食，忌辛辣',
+    notes: '空调制冷效果不佳，已报修。李国栋行动不便需轮椅出行，已安排一楼房间。',
+    contact: '李芳 139****2345',
+    maintenanceLog: ['05-19 入住前深度清洁', '05-22 空调报修-待处理'],
+    history: ['2026-05-19 入住'],
+  },
+  '103': {
+    num: '103', type: '双人间', bathroom: '独立卫浴', area: '24㎡', floor: '1层',
+    status: 'available', statusLabel: '空闲', statusColor: 'var(--green)',
+    family: '—', people: '可容纳 3人', members: '—',
+    checkIn: '—', expectedOut: '—',
+    daysStayed: 0, totalDays: 0,
+    hospital: '—', department: '—', diagnosis: '—',
+    specialNeeds: [], dietary: '', notes: '房间已打扫消毒，可随时接待新家庭。配备双人床+单人床各一张。',
+    contact: '—',
+    maintenanceLog: ['05-24 例行消毒清洁'],
+    history: ['2026-05-15 上一家庭退房（孙桂英一家）'],
+  },
+  '104': {
+    num: '104', type: '双人间', bathroom: '公共卫浴', area: '20㎡', floor: '1层',
+    status: 'available', statusLabel: '空闲', statusColor: 'var(--green)',
+    family: '—', people: '可容纳 2人', members: '—',
+    checkIn: '—', expectedOut: '—',
+    daysStayed: 0, totalDays: 0,
+    hospital: '—', department: '—', diagnosis: '—',
+    specialNeeds: [], dietary: '', notes: '朝南房间，采光好。双层床配置。',
+    contact: '—',
+    maintenanceLog: ['05-24 例行消毒清洁'],
+    history: [],
+  },
+  '201': {
+    num: '201', type: '三人间', bathroom: '独立卫浴', area: '30㎡', floor: '2层',
+    status: 'available', statusLabel: '空闲', statusColor: 'var(--green)',
+    family: '—', people: '可容纳 4人', members: '—',
+    checkIn: '—', expectedOut: '—',
+    daysStayed: 0, totalDays: 0,
+    hospital: '—', department: '—', diagnosis: '—',
+    specialNeeds: [], dietary: '', notes: '最大房间，适合大家庭。配有大衣柜和写字台。采光充足。',
+    contact: '—',
+    maintenanceLog: ['05-23 例行消毒清洁', '05-23 新换窗帘'],
+    history: [],
+  },
+  '202': {
+    num: '202', type: '三人间', bathroom: '独立卫浴', area: '26㎡', floor: '2层',
+    status: 'occupied', statusLabel: '已入住', statusColor: 'var(--orange)',
+    family: '赵强一家', people: 3, members: '赵强(父) · 赵文博(患儿) · 刘阿姨(祖母)',
+    checkIn: '2026-05-20', expectedOut: '2026-07-20',
+    daysStayed: 5, totalDays: 60,
+    hospital: '华西医院', department: '心脏外科', diagnosis: '先天性心脏病术后康复',
+    specialNeeds: ['氧气设备位', '心电监护仪放置台', '静养环境（请保持安静）'],
+    dietary: '低盐低脂饮食，忌刺激性食物',
+    notes: '患儿术后康复期，需要安静环境。已协调2楼角落房间减少噪音。需定期测量并记录生命体征。',
+    contact: '赵强 136****9012',
+    maintenanceLog: ['05-20 入住前深度清洁', '05-20 设备检查（氧气接口、电源）'],
+    history: ['2026-05-20 入住', '2026-05-22 志愿者探访'],
+  },
+  '203': {
+    num: '203', type: '单人间', bathroom: '公共卫浴', area: '16㎡', floor: '2层',
+    status: 'available', statusLabel: '空闲', statusColor: 'var(--green)',
+    family: '—', people: '可容纳 1-2人', members: '—',
+    checkIn: '—', expectedOut: '—',
+    daysStayed: 0, totalDays: 0,
+    hospital: '—', department: '—', diagnosis: '—',
+    specialNeeds: [], dietary: '', notes: '小巧舒适，适合单人陪护。配有大床和基本家具。',
+    contact: '—',
+    maintenanceLog: ['05-24 例行消毒清洁'],
+    history: [],
+  },
+  '301': {
+    num: '301', type: '双人间', bathroom: '独立卫浴', area: '22㎡', floor: '3层',
+    status: 'maintenance', statusLabel: '维护中', statusColor: 'var(--text3)',
+    family: '—', people: '—', members: '—',
+    checkIn: '—', expectedOut: '—',
+    daysStayed: 0, totalDays: 0,
+    hospital: '—', department: '—', diagnosis: '—',
+    specialNeeds: [], dietary: '', notes: '空调故障维修中，预计5月28日恢复使用。维修期间暂停接待。',
+    contact: '—',
+    maintenanceLog: ['05-25 空调压缩机更换', '05-25 待验收'],
+    history: ['2026-05-25 开始维护'],
+  }
+};
+
+function openRoomDetail(roomNum) {
+  const r = roomData[roomNum];
+  if (!r) { showToast('房间数据加载中...'); return; }
+
+  document.getElementById('modal-room-title').textContent = `🏠 ${r.num} 房间详情`;
+
+  const isOccupied = r.status === 'occupied';
+  const progressPct = r.totalDays > 0 ? Math.round((r.daysStayed / r.totalDays) * 100) : 0;
+
+  let bodyHTML = `
+    <!-- Status & Basic Info -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <span class="badge" style="background:${r.statusColor}15;color:${r.statusColor};font-size:13px;padding:4px 12px;font-weight:600;">${r.statusLabel}</span>
+      <span style="font-size:13px;color:var(--text2);">${r.type} · ${r.bathroom} · ${r.area} · ${r.floor}</span>
+    </div>
+  `;
+
+  // Occupancy progress bar (only for occupied rooms)
+  if (isOccupied) {
+    bodyHTML += `
+    <div style="background:#f5f5f7;border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-weight:600;">📅 入住进度</span>
+        <span style="font-size:13px;color:var(--text2);">已住 ${r.daysStayed} 天 / 共 ${r.totalDays} 天</span>
+      </div>
+      <div class="progress-bar" style="height:8px;border-radius:4px;"><div class="progress-fill" style="width:${progressPct}%;background:${r.statusColor};border-radius:4px;"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--text3);">
+        <span>入住：${r.checkIn}</span><span>预计退房：${r.expectedOut}</span>
+      </div>
+    </div>`;
+  }
+
+  // Family info
+  bodyHTML += `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+      <div style="background:#f5f5f7;border-radius:var(--radius-sm);padding:12px;">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">👨‍👩‍👧 入住家庭</div>
+        <div style="font-weight:600;">${r.family}</div>
+        <div style="font-size:12px;color:var(--text2);">${r.members}</div>
+      </div>
+      <div style="background:#f5f5f7;border-radius:var(--radius-sm);padding:12px;">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">🏥 就诊信息</div>
+        <div style="font-weight:600;font-size:13px;">${r.hospital}</div>
+        <div style="font-size:12px;color:var(--text2);">${r.department} · ${r.diagnosis}</div>
+      </div>
+    </div>
+  `;
+
+  // Special needs section
+  bodyHTML += `<div style="margin-bottom:14px;">
+    <div style="font-weight:600;font-size:14px;margin-bottom:8px;">🔔 特殊需求</div>`;
+
+  if (r.specialNeeds.length > 0) {
+    bodyHTML += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">`;
+    r.specialNeeds.forEach(n => {
+      bodyHTML += `<span style="display:inline-block;padding:4px 10px;border-radius:10px;font-size:12px;background:#fff4e5;color:#cc7a00;">${n}</span>`;
+    });
+    bodyHTML += `</div>`;
+  } else {
+    bodyHTML += `<div style="font-size:13px;color:var(--text3);margin-bottom:8px;">无特殊需求</div>`;
+  }
+
+  if (r.dietary) {
+    bodyHTML += `<div style="font-size:13px;padding:8px 12px;background:#f5f5f7;border-radius:var(--radius-sm);">
+      <span style="color:var(--text2);">🍽️ 饮食要求：</span>${r.dietary}
+    </div>`;
+  }
+  bodyHTML += `</div>`;
+
+  // Notes
+  if (r.notes) {
+    bodyHTML += `
+    <div style="margin-bottom:14px;padding:12px;background:#e8f2fd;border-radius:var(--radius-sm);border-left:3px solid var(--blue);">
+      <div style="font-weight:600;font-size:13px;margin-bottom:4px;">📝 备注</div>
+      <div style="font-size:13px;color:var(--text);line-height:1.6;">${r.notes}</div>
+    </div>`;
+  }
+
+  // Contact
+  bodyHTML += `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f5f5f7;border-radius:var(--radius-sm);margin-bottom:14px;">
+      <span style="font-size:13px;color:var(--text2);">📞 联系方式</span>
+      <span style="font-weight:600;">${r.contact}</span>
+    </div>
+  `;
+
+  // Maintenance log
+  if (r.maintenanceLog.length > 0) {
+    bodyHTML += `<div style="margin-bottom:14px;"><div style="font-weight:600;font-size:13px;margin-bottom:6px;">🔧 维护记录</div>`;
+    r.maintenanceLog.forEach(l => {
+      bodyHTML += `<div style="font-size:12px;color:var(--text2);padding:3px 0;">• ${l}</div>`;
+    });
+    bodyHTML += `</div>`;
+  }
+
+  // History
+  if (r.history.length > 0) {
+    bodyHTML += `<div style="margin-bottom:14px;"><div style="font-weight:600;font-size:13px;margin-bottom:6px;">📜 入住历史</div>`;
+    r.history.forEach(h => {
+      bodyHTML += `<div style="font-size:12px;color:var(--text2);padding:3px 0;">• ${h}</div>`;
+    });
+    bodyHTML += `</div>`;
+  }
+
+  document.getElementById('modal-room-body').innerHTML = bodyHTML;
+
+  // Update action button based on room status
+  const actionBtn = document.getElementById('room-action-btn');
+  if (r.status === 'occupied') {
+    actionBtn.textContent = '📝 编辑信息';
+    actionBtn.style.display = '';
+    actionBtn.onclick = () => { closeModal('modal-room'); showToast('📝 房间信息编辑（功能开发中）'); };
+  } else if (r.status === 'available') {
+    actionBtn.textContent = '🏠 安排入住';
+    actionBtn.style.display = '';
+    actionBtn.onclick = () => { closeModal('modal-room'); openNewCheckin(); };
+  } else {
+    actionBtn.textContent = '🔧 查看维护进度';
+    actionBtn.style.display = '';
+    actionBtn.onclick = () => { closeModal('modal-room'); showToast('🔧 维护详情（功能开发中）'); };
+  }
+
+  openModal('modal-room');
+}
+
+// Enhanced toast with icon support
+const origShowToast = showToast;
+showToast = function(msg) {
+  const toastEl = document.getElementById('toast');
+  toastEl.innerHTML = msg;
+  toastEl.style.opacity = '1';
+  setTimeout(() => { toastEl.style.opacity = '0'; }, 2500);
+};
+</script>
+</body>
+</html>
